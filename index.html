@@ -322,6 +322,37 @@
           </div>
         </div>
 
+        <!-- Ready-to-Send Offer Script Card -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ready-to-Send Offer Script</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Anchored to your <strong id="script-opening-badge" class="text-blue-600 font-semibold">$19,410</strong> opening offer</p>
+            </div>
+            <button id="btn-copy-script" type="button" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 shrink-0">
+              <svg id="icon-copy-script" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="label-copy-script">Copy Script</span>
+            </button>
+          </div>
+
+          <!-- Tone Toggles -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+            <button id="btn-tone-polite" type="button" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-xs transition">
+              Polite &amp; Direct
+            </button>
+            <button id="btn-tone-firm" type="button" class="py-2 px-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+              Firm Ready-to-Buy
+            </button>
+          </div>
+
+          <!-- Live Dynamic Script Preview -->
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+            <p id="offer-script-text" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line select-all"></p>
+          </div>
+        </div>
+
         <!-- Default Preferences Management Card -->
         <div class="bg-slate-50 rounded-3xl p-4 border border-slate-200/90 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -567,6 +598,14 @@
         bdNegoAdj: document.getElementById('bd-nego-adj'),
         bdFinalOffer: document.getElementById('bd-final-offer'),
 
+        // Ready-to-Send Offer Script Elements
+        scriptOpeningBadge: document.getElementById('script-opening-badge'),
+        btnCopyScript: document.getElementById('btn-copy-script'),
+        labelCopyScript: document.getElementById('label-copy-script'),
+        btnTonePolite: document.getElementById('btn-tone-polite'),
+        btnToneFirm: document.getElementById('btn-tone-firm'),
+        offerScriptText: document.getElementById('offer-script-text'),
+
         // Navigation & Saved Views
         tabCalculator: document.getElementById('tab-calculator'),
         tabSaved: document.getElementById('tab-saved'),
@@ -592,6 +631,8 @@
       };
 
       let latestCalculation = null;
+      let scriptTone = 'polite'; // 'polite' | 'firm'
+      let copyScriptResetTimer = null;
 
       // Utility: Format Currency
       function formatCurrency(val) {
@@ -963,8 +1004,66 @@
         els.bdNegoAdj.textContent = formatSignedCurrency(result.negotiationAdj);
         els.bdFinalOffer.textContent = formatCurrency(result.recommendedOffer);
 
+        // Update Ready-to-Send Offer Script
+        renderOfferScript(result);
+
         // Update Default Status Indicator
         updateDefaultStatusUI();
+      }
+
+      // Build & Render Dynamic Offer Script Based on Opening Offer & Selected Tone
+      function renderOfferScript(result) {
+        if (!result || !els.offerScriptText) return;
+        const { inputs, openingOffer, region } = result;
+        const vehicleTitle = `${inputs.year} ${inputs.make} ${inputs.model} ${inputs.trim}`.trim();
+        const openingFormatted = formatCurrency(openingOffer);
+        const mileageFormatted = inputs.mileage.toLocaleString('en-US');
+
+        if (els.scriptOpeningBadge) {
+          els.scriptOpeningBadge.textContent = openingFormatted;
+        }
+
+        let scriptBody = '';
+        if (scriptTone === 'firm') {
+          scriptBody = `Hi there — I'm a serious, ready-to-buy shopper interested in your ${vehicleTitle} (${mileageFormatted} miles) in the ${inputs.zipCode} area.\n\nBased on current ${region.short} market comps for this mileage and trim, I'm prepared to move forward today at an opening offer of ${openingFormatted} (plus standard tax/title/doc fees, no add-ons). If we can agree around ${openingFormatted}, I can come in and finalize the purchase right away. Let me know if that works.`;
+        } else {
+          scriptBody = `Hi! I'm interested in your ${vehicleTitle} with ${mileageFormatted} miles listed near ${inputs.zipCode}.\n\nI've reviewed current market data and comparable listings in the ${region.short} area, and I'd like to make a fair opening offer of ${openingFormatted} before taxes and registration. If you're open to working around ${openingFormatted}, I'd love to schedule a quick test drive and wrap things up smoothly. Thanks!`;
+        }
+
+        els.offerScriptText.textContent = scriptBody;
+      }
+
+      // Switch Offer Script Tone
+      function setScriptTone(tone) {
+        scriptTone = tone === 'firm' ? 'firm' : 'polite';
+        if (scriptTone === 'polite') {
+          els.btnTonePolite.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+          els.btnToneFirm.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition';
+        } else {
+          els.btnToneFirm.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+          els.btnTonePolite.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition';
+        }
+        if (latestCalculation) {
+          renderOfferScript(latestCalculation);
+        }
+      }
+
+      // Copy Text Helper (uses execCommand for iframe compatibility)
+      function copyTextToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(textarea);
+        return ok;
       }
 
       // Update Default Status Pill & Summary Text
@@ -1253,6 +1352,32 @@
         els.recalcBanner.classList.add('hidden');
       });
 
+      // Offer Script Tone Toggles & One-Tap Copy
+      els.btnTonePolite.addEventListener('click', () => setScriptTone('polite'));
+      els.btnToneFirm.addEventListener('click', () => setScriptTone('firm'));
+
+      els.btnCopyScript.addEventListener('click', () => {
+        const text = els.offerScriptText ? els.offerScriptText.textContent : '';
+        if (!text) return;
+
+        const copied = copyTextToClipboard(text);
+        if (copied) {
+          els.labelCopyScript.textContent = 'Copied!';
+          els.btnCopyScript.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+          els.btnCopyScript.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+          showToast('Offer script copied — ready to paste & send', 'success');
+
+          if (copyScriptResetTimer) clearTimeout(copyScriptResetTimer);
+          copyScriptResetTimer = setTimeout(() => {
+            els.labelCopyScript.textContent = 'Copy Script';
+            els.btnCopyScript.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+            els.btnCopyScript.classList.add('bg-blue-600', 'hover:bg-blue-700');
+          }, 2000);
+        } else {
+          showToast('Unable to copy script', 'error');
+        }
+      });
+
       // Copy Offer Breakdown to Clipboard (using execCommand fallback for iframe compatibility)
       els.btnCopyOffer.addEventListener('click', () => {
         if (!latestCalculation) return;
@@ -1266,19 +1391,11 @@
           `Walk-Away Ceiling: ${formatCurrency(latestCalculation.walkAwayCeiling)}`
         ].join('\n');
 
-        const textarea = document.createElement('textarea');
-        textarea.value = summary;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try {
-          document.execCommand('copy');
+        if (copyTextToClipboard(summary)) {
           showToast('Offer breakdown copied to clipboard', 'success');
-        } catch (err) {
+        } else {
           showToast('Unable to copy summary', 'error');
         }
-        document.body.removeChild(textarea);
       });
 
       // Initialize App on Load
