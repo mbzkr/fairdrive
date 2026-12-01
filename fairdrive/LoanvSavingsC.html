@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loan vs Save">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+<title>Auto Loan vs. Savings</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#15191e; --muted:#69727d; --line:#e3e7ec;
+    --accent:#1f5fae; --loan:#c2410c; --save:#15803d; --field:#f7f9fb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111418; --card:#1b2026; --ink:#eef1f4; --muted:#98a2ad; --line:#2b323a;
+      --accent:#6ea8ff; --loan:#fb923c; --save:#4ade80; --field:#232a31; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%}
+  .wrap{max-width:560px;margin:0 auto;
+    padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 16px)
+            calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
+  h1{font-size:26px;letter-spacing:-.02em;margin:4px 4px 2px}
+  .sub{color:var(--muted);font-size:14px;margin:0 4px 16px}
+  .card{background:var(--card);border-radius:16px;padding:6px 16px;margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    margin:12px 0 4px;font-weight:600}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px 0;border-top:1px solid var(--line)}
+  .card h2 + .row{border-top:none}
+  .row label{flex:1;font-size:15px}
+  .inp{display:flex;align-items:center;background:var(--field);border-radius:10px;
+    padding:0 10px;width:140px;border:1px solid transparent}
+  .inp:focus-within{border-color:var(--accent)}
+  .inp.sel{padding:0 6px}
+  .inp select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:10px 2px;text-align:right;text-align-last:right;outline:none;-webkit-appearance:none;appearance:none}
+  .hint{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .inp span{color:var(--muted);font-size:15px}
+  .inp input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+    font:inherit;font-size:17px;padding:9px 4px;text-align:right;outline:none}
+  .val{font-variant-numeric:tabular-nums;font-weight:500;text-align:right}
+  .big .val{font-size:20px;font-weight:700}
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .tile{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .tile .v{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .loan{color:var(--loan)} .save{color:var(--save)}
+  .verdict{border-radius:16px;padding:16px;margin-bottom:14px;font-weight:600;font-size:17px;
+    background:var(--card);border-left:6px solid var(--accent)}
+  .verdict small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:4px}
+  .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+  .bar i{display:block;height:100%;border-radius:5px}
+  .barlab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px}
+  svg{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);padding:4px 0 12px}
+  .legend b{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  details{background:var(--card);border-radius:16px;margin-bottom:14px;overflow:hidden}
+  summary{padding:14px 16px;font-weight:600;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"›";float:right;color:var(--muted);transition:transform .2s}
+  details[open] summary::after{transform:rotate(90deg)}
+  .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:420px;overflow-y:auto}
+  table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%}
+  th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-top:1px solid var(--line)}
+  th{position:sticky;top:0;background:var(--card);color:var(--muted);font-weight:600;font-size:12px}
+  td:first-child,th:first-child{text-align:center}
+  .notes{font-size:13px;color:var(--muted);padding:0 4px}
+  .notes li{margin-bottom:4px}
+  .neg{color:var(--loan)}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:2px}
+  .actions + .actions{border-top:none}
+  .msg{font-size:13px;color:var(--save);min-height:1em}
+  button.small{font-size:13px;color:var(--muted)}
+  button.reset{background:none;border:0;color:var(--accent);font:inherit;font-size:15px;padding:10px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Auto Loan vs. Savings</h1>
+  <p class="sub">Is it better to finance the car and keep your cash in a high-yield savings account?</p>
+
+  <div class="card" id="inputs">
+    <h2>Loan</h2>
+    <div class="row"><label for="price">Sale price</label><div class="inp"><span>$</span><input id="price" inputmode="decimal"></div></div>
+    <div class="row"><label for="down">Down payment</label><div class="inp"><span>$</span><input id="down" inputmode="decimal"></div></div>
+    <div class="row"><label for="term">Term (months)</label><div class="inp"><input id="term" inputmode="numeric"><span>mo</span></div></div>
+    <div class="row"><label for="apr">Interest rate (APR)</label><div class="inp"><input id="apr" inputmode="decimal"><span>%</span></div></div>
+    <div class="row"><label for="tax">Sales tax</label><div class="inp"><input id="tax" inputmode="decimal"><span>%</span></div></div>
+    <div class="row"><label for="fees">Title / registration</label><div class="inp"><span>$</span><input id="fees" inputmode="decimal"></div></div>
+    <h2>Savings</h2>
+    <div class="row"><label for="apy">Savings APY</label><div class="inp"><input id="apy" inputmode="decimal"><span>%</span></div></div>
+    <div class="row"><label for="mode">Treat APY as<small class="hint" id="modehint"></small></label><div class="inp sel"><select id="mode">
+      <option value="nominal">Nominal rate</option>
+      <option value="apy">True APY</option>
+    </select></div></div>
+    <div class="actions">
+      <button class="reset" id="reset" type="button">Reset to defaults</button>
+      <button class="reset" id="savedef" type="button">Save as my defaults</button>
+    </div>
+    <div class="actions" style="padding-top:0">
+      <span class="msg" id="msg"></span>
+      <button class="reset small" id="factory" type="button">Restore original example</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="tile"><div class="k">Monthly payment</div><div class="v" id="o-pmt">–</div></div>
+    <div class="tile"><div class="k">Loan amount</div><div class="v" id="o-loan">–</div></div>
+  </div>
+
+  <div class="verdict" id="verdict">–</div>
+
+  <div class="card">
+    <h2>Interest comparison</h2>
+    <div class="barlab"><span>Loan interest paid</span><span class="loan val" id="o-li">–</span></div>
+    <div class="bar"><i id="b-loan" style="background:var(--loan)"></i></div>
+    <div class="barlab"><span>Savings interest earned</span><span class="save val" id="o-si">–</span></div>
+    <div class="bar"><i id="b-save" style="background:var(--save)"></i></div>
+    <div class="row big" style="margin-top:12px"><label>Net (savings − loan)</label><span class="val" id="o-net">–</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Loan details</h2>
+    <div class="row"><label>Sales tax amount</label><span class="val" id="o-taxamt">–</span></div>
+    <div class="row"><label>Total loan amount</label><span class="val" id="o-loan2">–</span></div>
+    <div class="row"><label>Monthly payment</label><span class="val" id="o-pmt2">–</span></div>
+    <div class="row"><label>Total of all payments</label><span class="val" id="o-totpay">–</span></div>
+    <div class="row"><label>Total loan interest</label><span class="val loan" id="o-li2">–</span></div>
+    <div class="row"><label>Total cost of vehicle</label><span class="val" id="o-cost">–</span></div>
+    <h2>Savings details</h2>
+    <div class="row"><label>Starting balance</label><span class="val" id="o-start">–</span></div>
+    <div class="row"><label>Total interest earned</label><span class="val save" id="o-si2">–</span></div>
+    <div class="row"><label>Balance after last payment</label><span class="val" id="o-end">–</span></div>
+    <div class="row"><label>Savings runs out</label><span class="val" id="o-runout">–</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Balances over time</h2>
+    <div id="chart"></div>
+    <div class="legend"><span><b style="background:var(--loan)"></b>Loan balance</span><span><b style="background:var(--save)"></b>Savings balance</span></div>
+  </div>
+
+  <details>
+    <summary>Month-by-month schedule</summary>
+    <div class="tbl"><table>
+      <thead><tr><th>Mo</th><th>Payment</th><th>Loan int.</th><th>Principal</th><th>Loan bal.</th><th>Sav. int.</th><th>Sav. bal.</th></tr></thead>
+      <tbody id="sched"></tbody>
+    </table></div>
+  </details>
+
+  <ul class="notes">
+    <li>Sales tax and title/registration fees are added to the loan; the down payment reduces it.</li>
+    <li>Payments are made at the end of each month. Savings earn a month of interest before each withdrawal, compounding monthly. “Nominal rate” uses APY ÷ 12 each month (the same method as the loan); “True APY” uses the smaller monthly rate that compounds to exactly the APY over a year.</li>
+    <li>A savings balance at or below zero earns nothing. Taxes on savings interest are not deducted.</li>
+  </ul>
+</div>
+
+<script>
+(function(){
+  var BUILTIN = {price:21000, down:2000, term:36, apr:2.99, tax:8.25, fees:122, apy:3.8, mode:"nominal"};
+  var DKEY = "loan-vs-save-defaults-v1";
+  var DEF = BUILTIN;
+  try { var d = JSON.parse(localStorage.getItem(DKEY)); if (d && typeof d === "object") DEF = d; } catch(e){}
+  var KEY = "loan-vs-save-v2";
+  var ids = Object.keys(BUILTIN);
+  var el = function(id){ return document.getElementById(id); };
+
+  function load(){
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+    ids.forEach(function(k){
+      var v = saved && saved[k] != null ? saved[k] : DEF[k];
+      el(k).value = fmtInput(k, v);
+    });
+  }
+  function save(){
+    var o = {}; ids.forEach(function(k){ o[k] = el(k).value; });
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){}
+  }
+  function fmtInput(k, v){
+    if (k === "mode") return (v === "apy") ? "apy" : "nominal";
+    var n = num(v);
+    if (k === "price" || k === "down" || k === "fees") return n.toLocaleString("en-US",{maximumFractionDigits:2});
+    return String(v);
+  }
+  function num(v){ var n = parseFloat(String(v).replace(/[^0-9.\-]/g,"")); return isFinite(n) ? n : 0; }
+  var usd = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+  var usd0 = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+  function money(n){ return usd.format(n); }
+
+  function calc(){
+    var price=num(el("price").value), down=num(el("down").value), term=Math.round(num(el("term").value)),
+        apr=num(el("apr").value)/100, tax=num(el("tax").value)/100, fees=num(el("fees").value), apy=num(el("apy").value)/100;
+    term = Math.max(1, Math.min(term || 1, 600));
+    var taxAmt = price*tax;
+    var loan = Math.max(0, price + taxAmt + fees - down);
+    var r = apr/12;
+    var pmt = loan === 0 ? 0 : (r === 0 ? loan/term : loan*r/(1-Math.pow(1+r,-term)));
+    var mode = el("mode").value;
+    var sr = mode === "apy" ? Math.pow(1+apy, 1/12) - 1 : apy/12;
+    el("modehint").textContent = (mode === "apy" ? "Monthly rate compounds to the APY: " : "APY ÷ 12 each month: ") + (sr*100).toFixed(4) + "%";
+
+    var lb = loan, sb = loan, li = 0, si = 0, rows = [], runout = null;
+    var lbs=[loan], sbs=[loan];
+    for (var m=1; m<=term; m++){
+      var lint = lb*r;
+      var pay = Math.min(pmt, lb + lint);
+      var prin = pay - lint;
+      lb = Math.max(0, lb - prin); if (lb < 1e-6) lb = 0;
+      var sint = Math.max(0, sb)*sr;
+      sb = sb + sint - pay;
+      if (runout === null && sb < 0) runout = m;
+      li += lint; si += sint;
+      lbs.push(lb); sbs.push(sb);
+      rows.push([m,pay,lint,prin,lb,sint,sb]);
+    }
+    var totPay = pmt*term;
+    var net = si - li;
+
+    el("o-pmt").textContent = money(pmt);
+    el("o-pmt2").textContent = money(pmt);
+    el("o-loan").textContent = usd0.format(loan);
+    el("o-loan2").textContent = money(loan);
+    el("o-taxamt").textContent = money(taxAmt);
+    el("o-totpay").textContent = money(totPay);
+    el("o-li").textContent = money(li); el("o-li2").textContent = money(li);
+    el("o-si").textContent = money(si); el("o-si2").textContent = money(si);
+    el("o-cost").textContent = money(down + totPay);
+    el("o-start").textContent = money(loan);
+    el("o-end").textContent = money(sb); el("o-end").className = "val" + (sb < 0 ? " neg" : "");
+    el("o-runout").textContent = runout ? "Month " + runout : "Never";
+    var netEl = el("o-net"); netEl.textContent = (net>=0?"+":"−") + money(Math.abs(net));
+    netEl.className = "val " + (net>=0 ? "save" : "loan");
+
+    var mx = Math.max(li, si, 1);
+    el("b-loan").style.width = (li/mx*100) + "%";
+    el("b-save").style.width = (si/mx*100) + "%";
+
+    var v = el("verdict");
+    if (loan === 0){
+      v.innerHTML = "No loan needed<small>Your down payment covers the full cost.</small>";
+      v.style.borderLeftColor = "var(--accent)";
+    } else if (net > 0.5){
+      v.innerHTML = "Financing + investing wins by " + usd0.format(net) +
+        "<small>Your savings would earn more interest than the loan costs.</small>";
+      v.style.borderLeftColor = "var(--save)";
+    } else if (net < -0.5){
+      v.innerHTML = "Paying cash wins by " + usd0.format(-net) +
+        "<small>The loan costs more in interest than your savings would earn" +
+        (runout ? ", and your savings would run out in month " + runout + "." : ".") + "</small>";
+      v.style.borderLeftColor = "var(--loan)";
+    } else {
+      v.innerHTML = "About break-even<small>Loan interest and savings interest roughly cancel out.</small>";
+      v.style.borderLeftColor = "var(--accent)";
+    }
+
+    var html = "";
+    for (var i=0;i<rows.length;i++){
+      var x = rows[i];
+      html += "<tr><td>"+x[0]+"</td><td>"+money(x[1])+"</td><td>"+money(x[2])+"</td><td>"+money(x[3])+
+        "</td><td>"+money(x[4])+"</td><td>"+money(x[5])+"</td><td"+(x[6]<0?' class="neg"':"")+">"+money(x[6])+"</td></tr>";
+    }
+    el("sched").innerHTML = html;
+    drawChart(lbs, sbs, term);
+  }
+
+  function drawChart(a, b, term){
+    var W=520,H=230,pl=52,pr=10,pt=10,pb=26;
+    var all = a.concat(b);
+    var hi = Math.max.apply(null, all), lo = Math.min(0, Math.min.apply(null, all));
+    if (hi === lo) hi = lo + 1;
+    var X = function(i){ return pl + (W-pl-pr)*i/term; };
+    var Y = function(v){ return pt + (H-pt-pb)*(hi - v)/(hi - lo); };
+    var path = function(arr){ return arr.map(function(v,i){ return (i?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1); }).join(""); };
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Loan and savings balances by month">';
+    var ticks = 4;
+    for (var t=0;t<=ticks;t++){
+      var val = lo + (hi-lo)*t/ticks, y = Y(val);
+      s += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';
+      s += '<text x="'+(pl-6)+'" y="'+(y+4)+'" font-size="11" fill="var(--muted)" text-anchor="end">'+short(val)+'</text>';
+    }
+    if (lo < 0) s += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--muted)" stroke-dasharray="3 3"/>';
+    var step = term <= 24 ? 6 : term <= 72 ? 12 : 24;
+    for (var m=0;m<=term;m+=step){
+      s += '<text x="'+X(m)+'" y="'+(H-8)+'" font-size="11" fill="var(--muted)" text-anchor="middle">'+m+'</text>';
+    }
+    s += '<path d="'+path(a)+'" fill="none" stroke="var(--loan)" stroke-width="2.5" stroke-linejoin="round"/>';
+    s += '<path d="'+path(b)+'" fill="none" stroke="var(--save)" stroke-width="2.5" stroke-linejoin="round"/>';
+    s += '</svg>';
+    el("chart").innerHTML = s;
+  }
+  function short(v){
+    var a = Math.abs(v), sgn = v<0?"−":"";
+    if (a >= 1000) return sgn + "$" + (a/1000).toFixed(a>=10000?0:1) + "k";
+    return sgn + "$" + Math.round(a);
+  }
+
+  ids.forEach(function(k){
+    el(k).addEventListener(k === "mode" ? "change" : "input", function(){ calc(); save(); });
+    el(k).addEventListener("blur", function(){ el(k).value = fmtInput(k, el(k).value); save(); });
+    if (k !== "mode") el(k).addEventListener("focus", function(){ var t=this; setTimeout(function(){ try{ t.select(); }catch(e){} },0); });
+  });
+  var msgT;
+  function flash(s){ var m = el("msg"); m.textContent = s; clearTimeout(msgT); msgT = setTimeout(function(){ m.textContent = ""; }, 2500); }
+  function apply(src){ ids.forEach(function(k){ el(k).value = fmtInput(k, src[k] != null ? src[k] : BUILTIN[k]); }); save(); calc(); }
+  el("reset").addEventListener("click", function(){ apply(DEF); flash("Defaults restored"); });
+  el("savedef").addEventListener("click", function(){
+    var o = {}; ids.forEach(function(k){ o[k] = k === "mode" ? el(k).value : num(el(k).value); });
+    DEF = o;
+    try { localStorage.setItem(DKEY, JSON.stringify(o)); flash("Saved as your defaults"); }
+    catch(e){ flash("Couldn't save on this device"); }
+  });
+  el("factory").addEventListener("click", function(){
+    DEF = BUILTIN;
+    try { localStorage.removeItem(DKEY); } catch(e){}
+    apply(BUILTIN); flash("Original example restored");
+  });
+  load(); calc();
+})();
+</script>
+</body>
+</html>
