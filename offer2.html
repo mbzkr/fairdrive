@@ -434,6 +434,43 @@
 
   <script>
     // =========================================================================
+    // 1. GLOBAL STATE, FACTORY DEFAULTS & STORAGE KEYS
+    // =========================================================================
+    const FACTORY_DEFAULTS = {
+      year: 2023,
+      make: 'Volkswagen',
+      model: 'ID.4',
+      trim: 'Pro S RWD',
+      mileage: 30600,
+      retailPrice: 23000,
+      zip: '92081',
+      offerMode: 'balanced'
+    };
+
+    const STORAGE_KEYS = {
+      CUSTOM_DEFAULTS: 'fairoffer_custom_defaults_v1',
+      SAVED_ESTIMATES: 'fairoffer_saved_estimates_v1'
+    };
+
+    let appState = {
+      ...FACTORY_DEFAULTS,
+      manualFmvOverride: null,
+      liveCompsData: null,
+      activeTab: 'calculator'
+    };
+
+    // Guard against cross-origin browser extension script errors inside sandboxed iframes
+    window.addEventListener('error', (event) => {
+      if (
+        event &&
+        event.filename &&
+        (event.filename.startsWith('moz-extension://') || event.filename.startsWith('chrome-extension://'))
+      ) {
+        event.preventDefault();
+      }
+    });
+
+    // =========================================================================
     // 2. DETERMINISTIC DECEMBER 1, 2026 USED VEHICLE MARKET VALUATION ENGINE
     // =========================================================================
     /**
