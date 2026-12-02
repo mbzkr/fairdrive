@@ -125,6 +125,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
         <div><label for="trim">Trim</label><input id="trim" type="text" list="trims" autocomplete="off"></div>
         <div><label for="miles">Mileage</label><input id="miles" type="text" inputmode="numeric" autocomplete="off"></div>
         <div><label for="zip">ZIP code</label><input id="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+        <div class="full"><label>Seller type</label><div class="seg" id="sellerSeg" style="display:flex"><button data-s="dealer" class="on grow">Dealer</button><button data-s="cpo" class="grow">CPO</button><button data-s="private" class="grow">Private</button></div><div class="note" id="sellerNote" style="margin-top:4px"></div></div>
         <div class="full"><label for="price">Seller's retail (asking) price</label><div class="money"><span>$</span><input id="price" type="text" inputmode="numeric" autocomplete="off"></div></div>
       </div>
       <datalist id="makes"></datalist><datalist id="models"></datalist><datalist id="trims"></datalist>
@@ -159,18 +160,6 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
       <div class="row"><button id="saveEst" class="primary grow">Save estimate</button></div>
     </section>
 
-    <section class="card" aria-label="Offer script">
-      <h2><span>Ready-to-send offer script</span>
-        <span class="seg" role="tablist"><button id="tText" class="on">Text</button><button id="tEmail">Email</button></span></h2>
-      <div class="two">
-        <div><label for="seller">Seller name (optional)</label><input id="seller" type="text" autocomplete="off"></div>
-        <div><label for="buyer">Your name (optional)</label><input id="buyer" type="text" autocomplete="off"></div>
-      </div>
-      <textarea id="script" readonly></textarea>
-      <div class="row"><button id="copy" class="primary grow">Copy script</button></div>
-      <div class="note">Updates live with your numbers. Opening offer is before taxes and government fees.</div>
-    </section>
-
     <section class="card" aria-label="Saved estimates">
       <h2>Saved estimates</h2>
       <div class="saved" id="saved"></div>
@@ -195,7 +184,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
       </ul>
     </section>
 
-    <p class="foot">Estimate only, not an appraisal. Built on a dated market snapshot (not a live feed); other models use a depreciation model. Always check the vehicle history and get an inspection.</p>
+    <p class="foot">Estimate only, not an appraisal. CPO and private-seller adjustments are assumed percentages, not measured. Built on a dated market snapshot (not a live feed); other models use a depreciation model. Always check the vehicle history and get an inspection.</p>
   </main>
 </div>
 
@@ -319,10 +308,12 @@ function calc(i){
     var madj=clamp(rate*(expMi-i.miles)/1000,-.35,.35);
     var d1=P0*madj, v2=P0+d1, d2=v2*(trim.f-1), v3=v2+d2, d3=v3*(z.f-1);
     V=v3+d3;
+    var sf=SELLER[i.seller||"dealer"].f, d4=V*(sf-1); V+=d4;
     steps.push({l:"Mileage ("+i.miles.toLocaleString("en-US")+" vs "+Math.round(expMi/1000)+"k typical)",v:d1,d:true});
     steps.push({l:"Trim ("+(trim.known?"adjusted":"unrecognized, neutral")+")",v:d2,d:true});
     steps.push({l:"Region: "+z.label,v:d3,d:true});
-    steps.push({l:"Market value (typical retail ask)",v:V,tot:true});
+    if(sf!==1)steps.push({l:SELLER[i.seller||"dealer"].l,v:d4,d:true});
+    steps.push({l:"Market value ("+(i.seller==="private"?"private-party":"typical retail ask")+")",v:V,tot:true});
     g=cls==="ev"?.055:.04;
   }else{
     V=A; g=.045; conf="Low";
@@ -356,9 +347,10 @@ function calc(i){
 }
 
 /* ---------- inputs ---------- */
-var f={};var openK=.9;
+var f={};var openK=.9,sellerK="dealer";
+var SELLER={dealer:{f:1,l:"Dealer, non-CPO",n:"Baseline: typical dealer asking prices."},cpo:{f:1.05,l:"Certified pre-owned premium",n:"Adds ~5% for a manufacturer-certified car (warranty, inspection)."},private:{f:.93,l:"Private-seller discount",n:"Takes ~7% off dealer retail: no reconditioning, warranty or dealer overhead."}};
 ["year","make","model","trim","miles","zip","price"].forEach(function(k){f[k]=$(k);});
-function readForm(){return {year:num(f.year.value),make:f.make.value.trim(),model:f.model.value.trim(),trim:f.trim.value.trim(),miles:num(f.miles.value),zip:String(f.zip.value).replace(/\D/g,""),price:num(f.price.value),open:openK};}
+function readForm(){return {year:num(f.year.value),make:f.make.value.trim(),model:f.model.value.trim(),trim:f.trim.value.trim(),miles:num(f.miles.value),zip:String(f.zip.value).replace(/\D/g,""),price:num(f.price.value),open:openK,seller:sellerK};}
 function validate(i){
   if(!(i.year>=1990&&i.year<=2027))return "Enter a model year between 1990 and 2027.";
   if(!i.make)return "Enter the make."; if(!i.model)return "Enter the model.";
@@ -371,10 +363,13 @@ function setForm(i){
   f.year.value=i.year;f.make.value=i.make;f.model.value=i.model;f.trim.value=i.trim;
   f.miles.value=i.miles.toLocaleString("en-US");f.zip.value=i.zip;f.price.value=i.price.toLocaleString("en-US");
   setOpen(i.open||.9);
+  setSeller(i.seller||"dealer");
   refreshLists();
 }
 function setOpen(k){openK=k;var bs=$("aggr").querySelectorAll("button");for(var j=0;j<bs.length;j++){bs[j].classList.toggle("on",+bs[j].getAttribute("data-k")===k);}}
 $("aggr").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;setOpen(+b.getAttribute("data-k"));render();});
+function setSeller(s){sellerK=SELLER[s]?s:"dealer";var bs=$("sellerSeg").querySelectorAll("button");for(var j=0;j<bs.length;j++){bs[j].classList.toggle("on",bs[j].getAttribute("data-s")===sellerK);}$("sellerNote").textContent=SELLER[sellerK].n;}
+$("sellerSeg").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;setSeller(b.getAttribute("data-s"));render();});
 function refreshLists(){
   var makes=[],seen={};CAT.forEach(function(c){if(!seen[c.make]){seen[c.make]=1;makes.push(c.make);}});
   $("makes").innerHTML=makes.sort().map(function(m){return '<option value="'+esc(m)+'">';}).join("");
@@ -393,7 +388,7 @@ function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 function cleanInputs(o){
   if(!o||typeof o!=="object")return null;
-  var r={year:parseInt(o.year,10),make:String(o.make||"").slice(0,60),model:String(o.model||"").slice(0,60),trim:String(o.trim||"").slice(0,60),miles:parseInt(o.miles,10),price:parseInt(o.price,10),zip:String(o.zip||"").replace(/\D/g,"").slice(0,5),open:[.85,.9,.95].indexOf(+o.open)>=0?+o.open:.9};
+  var r={year:parseInt(o.year,10),make:String(o.make||"").slice(0,60),model:String(o.model||"").slice(0,60),trim:String(o.trim||"").slice(0,60),miles:parseInt(o.miles,10),price:parseInt(o.price,10),zip:String(o.zip||"").replace(/\D/g,"").slice(0,5),open:[.85,.9,.95].indexOf(+o.open)>=0?+o.open:.9,seller:SELLER[o.seller]?o.seller:"dealer"};
   return validate(r)?null:r;
 }
 function cleanEst(id,o){
@@ -443,7 +438,7 @@ function tween(el,to,asMoney){
   function step(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=money(from+(to-from)*e);if(p<1)requestAnimationFrame(step);}
   requestAnimationFrame(step);
 }
-var last=null,mode="text";
+var last=null;
 function render(){
   var inp=readForm(),err=validate(inp),hero=$("result");
   $("hint").textContent=err;
@@ -466,7 +461,7 @@ function render(){
   var pts=[["o",r.opening,"O"],["f",r.fair,"F"],["m",r.walk,"M"],["a",r.ask,"A"]];
   var lo=Math.min(r.opening,r.ask,r.V)*.985,hi=Math.max(r.walk,r.ask,r.V)*1.015,span=hi-lo||1;
   $("track").innerHTML=pts.map(function(p){return '<div class="dot '+p[0]+'" style="left:'+(clamp((p[1]-lo)/span,.04,.96)*100).toFixed(1)+'%">'+p[2]+'</div>';}).join("");
-  renderComps(r);renderScript();renderSaved();
+  renderComps(r);renderSaved();
   var d=new Date();$("liveStamp").textContent="Live · "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"});
 }
 function renderComps(r){
@@ -476,30 +471,12 @@ function renderComps(r){
     return '<tr><td>'+c.mi.toLocaleString("en-US")+' mi</td><td>'+money(c.p)+'</td><td>'+(est?sgn(c.p-est):"–")+'</td></tr>';
   }).join("")+'<tr><td><b>Your car</b></td><td><b>'+money(i.price)+'</b></td><td>'+(r.known?sgn(i.price-r.V):"–")+'</td></tr>';
 }
-function scriptFor(inp,r,kind,seller,buyer){
-  var veh=inp.year+" "+inp.make+" "+inp.model+(inp.trim?" "+inp.trim:"");
-  var mi=inp.miles.toLocaleString("en-US")+" miles";
-  var hello=seller?"Hi "+seller+",":(kind==="email"?"Hello,":"Hi,");
-  var sign=buyer?"\n"+buyer:"";
-  if(kind==="text"){
-    return hello+" I'm interested in your "+veh+" ("+mi+") listed at "+money(inp.price)+". Based on comparable listings and current market data, I can offer "+money(r.opening)+", before taxes and fees. I'm a serious buyer and can move quickly, pending an inspection and clean history report. Would that work for you? Thanks!"+(buyer?" – "+buyer:"");
-  }
-  var trend=r.cls==="ev"?"the used-EV market has softened slightly this month":"wholesale prices have eased slightly this month";
-  return "Subject: Offer on your "+veh+"\n\n"+hello+"\n\n"+
-  "I'm interested in your "+veh+" ("+mi+"), currently listed at "+money(inp.price)+". After comparing recent listings near "+inp.zip+" and current market data, I'd like to offer "+money(r.opening)+", before taxes and government fees.\n\n"+
-  "Comparable vehicles with similar mileage are listed at roughly "+money(r.lo)+"–"+money(r.hi)+", and "+trend+". I'm a serious buyer, can move quickly, and am ready to complete the purchase this week, pending a pre-purchase inspection and a clean vehicle history report.\n\n"+
-  "If that works for you, I'd be happy to move forward. If not, I understand, and I'd welcome hearing your best price.\n\nThank you for your time,"+sign;
-}
-function renderScript(){
-  if(!last)return;
-  $("script").value=scriptFor(last.inp,last.r,mode,$("seller").value.trim(),$("buyer").value.trim());
-}
 function fmtDate(t){return new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"});}
 function deltaHTML(d){
   if(Math.abs(d)<50)return '<span class="delta flat">Unchanged</span>';
   return '<span class="delta '+(d>0?"up":"down")+'">'+(d>0?"▲ ":"▼ ")+money(Math.abs(d))+' since saved</span>';
 }
-function labelOf(i){return i.year+" "+i.make+" "+i.model+(i.trim?" "+i.trim:"");}
+function labelOf(i){return i.year+" "+i.make+" "+i.model+(i.trim?" "+i.trim:"")+(i.seller==="cpo"?" (CPO)":i.seller==="private"?" (private)":"");}
 function renderSaved(){
   var box=$("saved");
   if(!state.estimates.length){box.innerHTML='<div class="empty">No saved estimates yet. Tap “Save estimate” to keep one and recalculate it later.</div>';return;}
@@ -519,14 +496,12 @@ function openSheet(id){
   row("Opening",e.res.opening,now.opening)+row("Fair offer",e.res.fair,now.fair)+row("Walk-away",e.res.walk,now.walk)+row("Market value",e.res.V,now.V)+'</tbody></table>'+
   '<div class="note">Saved '+esc(fmtDate(e.t))+'. “Now” re-runs the model on the latest market snapshot ('+esc(fmtDate(ASOF))+').</div>'+
   '<div class="row"><button class="primary grow" id="shUpdate">Update saved</button><button id="shLoad">Load</button></div>'+
-  '<div class="row"><button class="grow" id="shCopy">Copy offer script</button><button class="danger" id="shDel">Delete</button><button class="ghost" id="shClose">Close</button></div>';
+  '<div class="row"><button class="danger grow" id="shDel">Delete</button><button class="ghost" id="shClose">Close</button></div>';
   $("sheet").hidden=false;
   $("shClose").onclick=closeSheet;
   $("shLoad").onclick=function(){setForm(e.inputs);closeSheet();render();window.scrollTo({top:0,behavior:"smooth"});toast("Loaded into calculator");};
   $("shUpdate").onclick=function(){e.res={opening:now.opening,fair:now.fair,walk:now.walk,V:now.V};e.t=Date.now();persistAll();cloudSet(e.id,e);closeSheet();renderSaved();toast("Estimate updated");};
-  $("shDel").onclick=function(){state.estimates=state.estimates.filter(function(x){return x.id!==id;});persistAll();cloudDel(id);closeSheet();renderSaved();toast("Deleted");};
-  $("shCopy").onclick=function(){copyText(scriptFor(e.inputs,now,"email","",""),"Script copied");};
-}
+  $("shDel").onclick=function(){state.estimates=state.estimates.filter(function(x){return x.id!==id;});persistAll();cloudDel(id);closeSheet();renderSaved();toast("Deleted");};}
 function closeSheet(){$("sheet").hidden=true;}
 $("sheet").addEventListener("click",function(ev){if(ev.target===$("sheet"))closeSheet();});
 
@@ -540,10 +515,6 @@ function copyText(txt,msg){
   f[k].addEventListener("input",function(){if(k==="make"||k==="model")refreshLists();render();});
 });
 ["miles","price"].forEach(function(k){f[k].addEventListener("blur",function(){var n=num(f[k].value);if(!isNaN(n))f[k].value=n.toLocaleString("en-US");});});
-$("seller").addEventListener("input",renderScript);$("buyer").addEventListener("input",renderScript);
-$("tText").onclick=function(){mode="text";$("tText").classList.add("on");$("tEmail").classList.remove("on");renderScript();};
-$("tEmail").onclick=function(){mode="email";$("tEmail").classList.add("on");$("tText").classList.remove("on");renderScript();};
-$("copy").onclick=function(){copyText($("script").value,"Script copied");};
 $("saveDefault").onclick=function(){var i=readForm(),e=validate(i);if(e){toast(e);return;}state.defaults=i;persistAll();cloudSet("defaults",{inputs:i});toast("Saved as your default");};
 $("resetDefault").onclick=function(){setForm(state.defaults||DEFAULTS);render();toast(state.defaults?"Reset to your default":"Reset to starting values");};
 $("saveEst").onclick=function(){
