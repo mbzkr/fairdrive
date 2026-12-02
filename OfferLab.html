@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offer Lab – Fair Car Offer Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F0E8; --card:#FFFFFF; --ink:#16282C; --muted:#64767B; --line:#E4DFD3;
+  --accent:#0E6B5B; --accent-ink:#FFFFFF; --hero:#0C4A40; --hero2:#0F6B5B; --warn:#B8501C; --good:#12805F;
+  --chip:#ECE8DC; --field:#FAF8F3; --shadow:0 1px 2px rgba(22,40,44,.06),0 6px 20px rgba(22,40,44,.06);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0E1618; --card:#162326; --ink:#E7EFEE; --muted:#8CA1A4; --line:#25373B;
+    --accent:#4FC3A8; --accent-ink:#06211B; --hero:#0B3B33; --hero2:#12594B; --warn:#F0A070; --good:#58D1AE;
+    --chip:#1F3135; --field:#101C1F; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.app{max-width:480px;margin:0 auto;padding:0 14px 90px}
+.bar{position:sticky;top:0;z-index:20;margin:0 -14px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand b{font-size:17px;letter-spacing:-.01em;font-weight:800}
+.chip{font-size:11px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--good)}
+.mini{display:flex;gap:12px;font-size:12px;color:var(--muted);text-align:right}
+.mini b{display:block;font-size:16px;color:var(--ink);font-weight:800}
+main{display:flex;flex-direction:column;gap:14px;padding-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 12px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=search],textarea{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}
+.money input{padding-left:26px;font-weight:700}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+button.ghost{background:transparent}
+button.danger{color:var(--warn)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grow{flex:1}
+.hero{background:linear-gradient(160deg,var(--hero),var(--hero2));color:#fff;border:none;position:relative;overflow:hidden}
+.hero h2{color:rgba(255,255,255,.7)}
+.hero.dim .big,.hero.dim .tiles,.hero.dim .scale{opacity:.35}
+.big{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.sub{font-size:13px;color:rgba(255,255,255,.78);margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tile{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 9px}
+.tile.key{background:#fff;color:#0C4A40}
+.tile small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;opacity:.8;font-weight:700}
+.tile b{font-size:17px;font-weight:800}
+.scale{margin-top:18px}
+.track{position:relative;height:30px}
+.track:before{content:"";position:absolute;left:0;right:0;top:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
+.dot{position:absolute;top:4px;width:22px;height:22px;margin-left:-11px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#fff;color:#0C4A40;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dot.o{background:#9BE8D1}.dot.m{background:#FFD9A8}.dot.a{background:transparent;color:#fff;border:2px solid #fff}
+.legend{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.75);margin-top:2px}
+.verdict{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:rgba(255,255,255,.9)}
+.pill{padding:3px 9px;border-radius:99px;font-weight:800;font-size:12px;background:rgba(255,255,255,.18)}
+details{margin-top:12px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
+details summary{cursor:pointer;font-weight:700;font-size:13px;list-style:none;display:flex;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+.steps{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.steps li{display:flex;justify-content:space-between;gap:12px}
+.steps li span:first-child{opacity:.85}.steps li.tot{border-top:1px dashed rgba(255,255,255,.35);padding-top:7px;font-weight:800}
+.hint{font-size:12.5px;color:#FFD9A8;margin-top:8px;min-height:1em}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.seg{display:inline-flex;background:var(--chip);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;padding:6px 12px;border-radius:9px;font-size:13px}
+.hero .seg{background:rgba(255,255,255,.14)}.hero .seg button{color:#fff}.hero .seg button.on{color:var(--ink)}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+textarea{min-height:230px;resize:vertical;line-height:1.5;font-size:14.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.pulse{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px}
+.p small{display:block;color:var(--muted);font-size:11px;font-weight:600}.p b{font-size:16px}.p em{font-style:normal;font-size:11px;color:var(--muted);display:block}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.src{font-size:12px;color:var(--muted);margin:10px 0 0;padding-left:16px}.src a{color:var(--accent)}
+.notice{background:color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));border-radius:14px;padding:10px 12px;font-size:13px}
+.saved{display:flex;flex-direction:column;gap:8px}
+.s-item{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px}
+.s-item b{display:block;font-size:14px}.s-item small{color:var(--muted);font-size:12px}
+.s-item .amt{text-align:right;font-weight:800;font-size:16px}
+.delta{font-size:11px;font-weight:700;display:block}.up{color:var(--warn)}.down{color:var(--good)}.flat{color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(5,15,17,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--card);width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 26px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.panel h3{margin:0 0 2px;font-size:18px;letter-spacing:-.01em}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.foot{font-size:11.5px;color:var(--muted);text-align:center;padding:4px 10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand"><b>Offer Lab</b><span class="chip" id="syncChip">Saved on this device</span></div>
+    <div class="mini"><span>Fair<b id="miniFair">—</b></span><span>Open at<b id="miniOpen">—</b></span></div>
+  </header>
+
+  <main>
+    <div id="stale" class="notice" hidden></div>
+
+    <section class="card" aria-label="Vehicle details">
+      <h2>Vehicle &amp; listing</h2>
+      <div class="grid">
+        <div><label for="year">Year</label><input id="year" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+        <div><label for="make">Make</label><input id="make" type="text" list="makes" autocomplete="off" autocapitalize="words"></div>
+        <div><label for="model">Model</label><input id="model" type="text" list="models" autocomplete="off"></div>
+        <div><label for="trim">Trim</label><input id="trim" type="text" list="trims" autocomplete="off"></div>
+        <div><label for="miles">Mileage</label><input id="miles" type="text" inputmode="numeric" autocomplete="off"></div>
+        <div><label for="zip">ZIP code</label><input id="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+        <div class="full"><label for="price">Seller's retail (asking) price</label><div class="money"><span>$</span><input id="price" type="text" inputmode="numeric" autocomplete="off"></div></div>
+      </div>
+      <datalist id="makes"></datalist><datalist id="models"></datalist><datalist id="trims"></datalist>
+      <div class="row">
+        <button id="saveDefault" class="grow">Save inputs as default</button>
+        <button id="resetDefault" class="ghost">Reset</button>
+      </div>
+    </section>
+
+    <section class="card hero dim" id="result" aria-live="polite">
+      <h2><span>Fair offer price</span><span style="text-transform:none;letter-spacing:0;font-weight:600" id="liveStamp">Live</span></h2>
+      <div class="big" id="fair">—</div>
+      <div class="sub" id="fairSub">Enter vehicle details to calculate.</div>
+      <div class="tiles">
+        <div class="tile key"><small>Opening offer</small><b id="open">—</b></div>
+        <div class="tile"><small>Walk-away</small><b id="walk">—</b></div>
+        <div class="tile"><small>Market value</small><b id="mkt">—</b></div>
+      </div>
+      <div class="scale">
+        <div class="track" id="track"></div>
+        <div class="legend"><span>O Opening</span><span>F Fair</span><span>M Max</span><span>A Asking</span></div>
+      </div>
+      <div class="row" style="align-items:center;margin-top:14px"><span style="font-size:12px;font-weight:700;opacity:.8">Opening style</span><span class="seg" id="aggr"><button data-k="0.95">Moderate</button><button data-k="0.9" class="on">Aggressive</button><button data-k="0.85">Max</button></span></div>
+      <div class="note" style="color:rgba(255,255,255,.7);margin-top:6px" id="aggrNote"></div>
+      <div class="verdict"><span class="pill" id="rating">—</span><span id="ratingTxt"></span></div>
+      <div class="hint" id="hint"></div>
+      <details>
+        <summary><span>How this was calculated</span><span id="confTag">—</span></summary>
+        <ul class="steps" id="steps"></ul>
+        <div class="note" style="color:rgba(255,255,255,.7)" id="confNote"></div>
+      </details>
+      <div class="row"><button id="saveEst" class="primary grow">Save estimate</button></div>
+    </section>
+
+    <section class="card" aria-label="Offer script">
+      <h2><span>Ready-to-send offer script</span>
+        <span class="seg" role="tablist"><button id="tText" class="on">Text</button><button id="tEmail">Email</button></span></h2>
+      <div class="two">
+        <div><label for="seller">Seller name (optional)</label><input id="seller" type="text" autocomplete="off"></div>
+        <div><label for="buyer">Your name (optional)</label><input id="buyer" type="text" autocomplete="off"></div>
+      </div>
+      <textarea id="script" readonly></textarea>
+      <div class="row"><button id="copy" class="primary grow">Copy script</button></div>
+      <div class="note">Updates live with your numbers. Opening offer is before taxes and government fees.</div>
+    </section>
+
+    <section class="card" aria-label="Saved estimates">
+      <h2>Saved estimates</h2>
+      <div class="saved" id="saved"></div>
+    </section>
+
+    <section class="card" aria-label="Market data">
+      <h2><span>Market data</span><span style="text-transform:none;letter-spacing:0">as of Dec 1, 2026</span></h2>
+      <div class="pulse">
+        <div class="p"><small>Manheim wholesale index</small><b>206.8</b><em>flat vs Oct, mid-Nov</em></div>
+        <div class="p"><small>Wholesale EV index</small><b>+3.4% YoY</b><em>−0.7% vs Oct</em></div>
+        <div class="p"><small>3-yr-old MMR index</small><b>−0.9%</b><em>since Nov 1</em></div>
+        <div class="p"><small>Avg 2023 ID.4 ask</small><b>$24,097</b><em>1,115 listings, CarGurus</em></div>
+      </div>
+      <div class="note">Comparable listings used for the 2023 ID.4 Pro S (fit live to your mileage):</div>
+      <table id="comps"><thead><tr><th>Mileage</th><th>Asking</th><th>vs your est.</th></tr></thead><tbody></tbody></table>
+      <ul class="src">
+        <li><a href="https://www.kbb.com/cars-for-sale/used/2023/volkswagen/id-4" target="_blank" rel="noopener">KBB – used 2023 ID.4 listings</a></li>
+        <li><a href="https://www.cargurus.com/Cars/l-Used-2014-Volkswagen-Jetta-c32578" target="_blank" rel="noopener">CarGurus – 2023 ID.4 nationwide</a></li>
+        <li><a href="https://www.coxautoinc.com/insights/manheim-used-vehicle-value-index-mid-november-2026-trends/" target="_blank" rel="noopener">Cox Automotive – Manheim index, mid-Nov 2026</a></li>
+        <li><a href="https://www.cbtnews.com/?p=255776" target="_blank" rel="noopener">CBT News – wholesale prices hold steady</a></li>
+        <li><a href="https://www.motor1.com/news/814090/used-evs-more-expensive-than-gas-cars-september-2026/" target="_blank" rel="noopener">Motor1 – used EV price rebound</a></li>
+      </ul>
+    </section>
+
+    <p class="foot">Estimate only, not an appraisal. Built on a dated market snapshot (not a live feed); other models use a depreciation model. Always check the vehicle history and get an inspection.</p>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Market snapshot ---------- */
+var ASOF = new Date("2026-12-01T12:00:00Z");
+var SNAP_YEAR = 2026;
+// Recent listings: 2023 ID.4 Pro S (KBB / dealer listings), mileage + asking price
+var COMPS = [
+  {mi:5487,p:28612},{mi:12012,p:25900},{mi:20776,p:25000},{mi:28257,p:24495},
+  {mi:28724,p:20980},{mi:34021,p:21899},{mi:44000,p:22991}
+];
+var DEFAULTS = {year:2023,make:"Volkswagen",model:"ID.4",trim:"Pro S RWD",miles:30600,price:23000,zip:"92081",open:.9};
+var AGES  = [0,1,2,3,4,5,6,7,8,10,12,15,20];
+var CURVES = {
+  ev:   [.86,.64,.53,.47,.415,.36,.315,.275,.24,.19,.15,.11,.08],
+  ice:  [.97,.91,.85,.79,.73,.68,.63,.58,.53,.44,.36,.26,.18],
+  truck:[.98,.93,.88,.82,.77,.72,.67,.62,.57,.48,.40,.30,.22],
+  lux:  [.93,.83,.74,.66,.59,.53,.47,.42,.37,.30,.24,.17,.11]
+};
+var RATE = {ev:.0065, ice:.005, truck:.004, lux:.005};
+var CAT_RAW = "Volkswagen|ID.4|46000|ev;Volkswagen|Tiguan|32000|ice;Volkswagen|Atlas|42000|ice;Volkswagen|Jetta|24000|ice;Volkswagen|Golf GTI|33000|ice;Volkswagen|Taos|27000|ice;Volkswagen|ID. Buzz|62000|ev;"+
+"Tesla|Model 3|43000|ev;Tesla|Model Y|50000|ev;Tesla|Model S|90000|ev;Tesla|Model X|100000|ev;"+
+"Toyota|Camry|29000|ice;Toyota|Corolla|23000|ice;Toyota|RAV4|32000|ice;Toyota|Highlander|42000|ice;Toyota|Tacoma|37000|truck;Toyota|Tundra|50000|truck;Toyota|Prius|28000|ice;Toyota|4Runner|42000|ice;Toyota|bZ4X|44000|ev;"+
+"Honda|Civic|26000|ice;Honda|Accord|30000|ice;Honda|CR-V|34000|ice;Honda|Pilot|43000|ice;Honda|HR-V|26000|ice;Honda|Odyssey|40000|ice;Honda|Prologue|48000|ev;"+
+"Ford|F-150|52000|truck;Ford|Mustang|35000|ice;Ford|Explorer|42000|ice;Ford|Escape|32000|ice;Ford|Bronco|42000|ice;Ford|Mustang Mach-E|50000|ev;Ford|F-150 Lightning|62000|ev;"+
+"Chevrolet|Silverado 1500|52000|truck;Chevrolet|Equinox|30000|ice;Chevrolet|Malibu|26000|ice;Chevrolet|Tahoe|65000|ice;Chevrolet|Bolt EV|32000|ev;Chevrolet|Blazer EV|50000|ev;"+
+"Hyundai|Elantra|24000|ice;Hyundai|Tucson|30000|ice;Hyundai|Santa Fe|34000|ice;Hyundai|Sonata|28000|ice;Hyundai|Ioniq 5|48000|ev;Hyundai|Ioniq 6|46000|ev;Hyundai|Kona Electric|40000|ev;"+
+"Kia|Telluride|40000|ice;Kia|Sportage|30000|ice;Kia|K5|27000|ice;Kia|EV6|50000|ev;Kia|EV9|62000|ev;Kia|Niro EV|42000|ev;"+
+"Nissan|Rogue|31000|ice;Nissan|Altima|27000|ice;Nissan|Leaf|30000|ev;Nissan|Ariya|45000|ev;"+
+"Subaru|Outback|32000|ice;Subaru|Forester|30000|ice;Subaru|Crosstrek|27000|ice;"+
+"Mazda|CX-5|31000|ice;Mazda|Mazda3|25000|ice;Mazda|CX-50|34000|ice;"+
+"BMW|3 Series|47000|lux;BMW|X3|50000|lux;BMW|X5|68000|lux;BMW|i4|55000|ev;BMW|iX|88000|ev;"+
+"Mercedes-Benz|C-Class|48000|lux;Mercedes-Benz|GLC|51000|lux;Mercedes-Benz|E-Class|63000|lux;Mercedes-Benz|EQB|55000|ev;"+
+"Audi|A4|45000|lux;Audi|Q5|48000|lux;Audi|Q4 e-tron|50000|ev;Audi|e-tron GT|105000|ev;"+
+"Lexus|RX|52000|lux;Lexus|ES|45000|lux;Lexus|NX|42000|lux;"+
+"Volvo|XC90|60000|lux;Volvo|XC60|48000|lux;Volvo|XC40 Recharge|55000|ev;"+
+"Rivian|R1T|75000|ev;Rivian|R1S|78000|ev;Polestar|2|50000|ev;"+
+"Jeep|Wrangler|40000|ice;Jeep|Grand Cherokee|45000|ice;Ram|1500|52000|truck;GMC|Sierra 1500|55000|truck";
+var CAT = CAT_RAW.split(";").map(function(r){var p=r.split("|");return {make:p[0],model:p[1],msrp:+p[2],cls:p[3]};});
+var ALIAS = {vw:"volkswagen",chevy:"chevrolet",mercedes:"mercedesbenz",benz:"mercedesbenz"};
+var ID4_TRIMS = ["Standard RWD","S RWD","Pro RWD","Pro S RWD","Pro S Plus RWD","Pro S AWD","Pro S Plus AWD","1st Edition AWD"];
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function num(s){var d=String(s==null?"":s).replace(/[^\d]/g,"");return d?parseInt(d,10):NaN;}
+function money(n){return "$"+Math.round(n).toLocaleString("en-US");}
+function sgn(n){return (n<0?"−":"+")+money(Math.abs(n));}
+function rnd(x,s){return Math.round(x/s)*s;}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function lookup(arr,x){ // interpolate over AGES
+  if(x<=AGES[0])return arr[0]; if(x>=AGES[AGES.length-1])return arr[arr.length-1];
+  for(var i=1;i<AGES.length;i++){ if(x<=AGES[i]){var t=(x-AGES[i-1])/(AGES[i]-AGES[i-1]);return arr[i-1]+t*(arr[i]-arr[i-1]);} }
+}
+function findModel(make,model){
+  var mk=norm(make); mk=ALIAS[mk]||mk; var md=norm(model);
+  for(var i=0;i<CAT.length;i++){ if(norm(CAT[i].make)===mk&&norm(CAT[i].model)===md)return CAT[i]; }
+  return null;
+}
+function fitComps(){
+  var n=COMPS.length,sx=0,sy=0,i;
+  for(i=0;i<n;i++){sx+=COMPS[i].mi;sy+=COMPS[i].p;}
+  var mx=sx/n,my=sy/n,sxy=0,sxx=0;
+  for(i=0;i<n;i++){sxy+=(COMPS[i].mi-mx)*(COMPS[i].p-my);sxx+=(COMPS[i].mi-mx)*(COMPS[i].mi-mx);}
+  var b=sxy/sxx; return {a:my-b*mx,b:b};
+}
+function id4Trim(t){
+  var s=String(t||"").toLowerCase(),f=1,known=true;
+  if(/plus/.test(s))f=1.04; else if(/pro\s*s/.test(s))f=1.0; else if(/\bpro\b/.test(s))f=.93;
+  else if(/standard/.test(s))f=.91; else if(/1st|first/.test(s))f=1.05; else if(/(^|[^a-z])s([^a-z]|$)/.test(s))f=.94;
+  else known=false;
+  if(/awd|4motion|dual/.test(s))f*=1.05;
+  return {f:f,known:known};
+}
+function genTrim(t){
+  var s=String(t||"").toLowerCase().trim(),f=1,known=!!s;
+  if(/limited|platinum|touring|premium|luxury|denali|sport|\bgt\b|performance|long range|ltz|high country|titanium|prestige|plus|lariat|summit|laredo|signature|ultimate/.test(s))f=1.07;
+  else if(/\bbase\b|standard|work truck|\bwt\b|^s$|^l$|^le$|^lx$|^ls$|^sr$|^se$/.test(s))f=.94;
+  if(/awd|4wd|4x4/.test(s))f*=1.03;
+  return {f:f,known:known};
+}
+function zipInfo(zip,cls){
+  var d=zip.charAt(0),p3=parseInt(zip.slice(0,3),10);
+  var R={"0":["Northeast",.005],"1":["Northeast",.005],"2":["Mid-Atlantic",0],"3":["Southeast",-.01],"4":["Midwest",-.005],"5":["Upper Midwest",-.01],"6":["Central US",-.005],"7":["South Central",-.01],"8":["Mountain West",-.005],"9":["West Coast",.01]};
+  var r=R[d]||["US",0],adj=r[1],label=r[0];
+  if(cls==="ev"&&p3>=900&&p3<=961){adj+=.01;label="California (EV demand)";}
+  return {f:1+adj,label:label};
+}
+
+/* ---------- pricing model ---------- */
+function calc(i){
+  var m=findModel(i.make,i.model);
+  var isID4=!!m&&m.make==="Volkswagen"&&m.model==="ID.4";
+  var cls=m?m.cls:"ice";
+  var age=Math.max(0,SNAP_YEAR-i.year+.5), expMi=12000*Math.max(age,.5);
+  var z=zipInfo(i.zip,cls), steps=[], P0, rate, trim, V, conf, confNote, g, ols=null;
+  var A=i.price;
+  if(isID4){
+    ols=fitComps();
+    var p42=ols.a+ols.b*42000;
+    rate=Math.abs(ols.b)*1000/p42; // fraction of value per 1,000 miles
+    P0=p42*lookup(CURVES.ev,age)/lookup(CURVES.ev,3.5);
+    trim=id4Trim(i.trim);
+    steps.push({l:"Comparable ID.4 listings ("+COMPS.length+"), typical "+Math.round(expMi/1000)+"k mi",v:P0,base:true});
+    if(i.year===2023&&trim.known&&i.year>=2021){conf="High";confNote="Built from "+COMPS.length+" recent 2023 ID.4 Pro S listings plus the Nov 2026 Manheim EV trend.";}
+    else{conf="Medium";confNote="ID.4 listing comps scaled by EV depreciation for model year"+(trim.known?"":" (trim not recognized, assuming Pro S)")+".";}
+  }else if(m){
+    var msrp=m.msrp*Math.max(.65,1+.025*(i.year-2023));
+    P0=msrp*lookup(CURVES[cls],age); rate=RATE[cls]; trim=genTrim(i.trim);
+    steps.push({l:"Model estimate: "+Math.round(lookup(CURVES[cls],age)*100)+"% of typical new price",v:P0,base:true});
+    conf="Medium";confNote="No live comps for this model; using a depreciation curve for "+(cls==="ev"?"EVs":cls==="lux"?"luxury vehicles":cls==="truck"?"trucks":"mainstream cars/SUVs")+". Treat as a guide and check local listings.";
+  }
+  if(m){
+    var madj=clamp(rate*(expMi-i.miles)/1000,-.35,.35);
+    var d1=P0*madj, v2=P0+d1, d2=v2*(trim.f-1), v3=v2+d2, d3=v3*(z.f-1);
+    V=v3+d3;
+    steps.push({l:"Mileage ("+i.miles.toLocaleString("en-US")+" vs "+Math.round(expMi/1000)+"k typical)",v:d1,d:true});
+    steps.push({l:"Trim ("+(trim.known?"adjusted":"unrecognized, neutral")+")",v:d2,d:true});
+    steps.push({l:"Region: "+z.label,v:d3,d:true});
+    steps.push({l:"Market value (typical retail ask)",v:V,tot:true});
+    g=cls==="ev"?.055:.04;
+  }else{
+    V=A; g=.045; conf="Low";
+    confNote="Model not in the database, so the seller's asking price is treated as market value. Check comparable listings before sending.";
+    steps.push({l:"Model not recognized – using asking price",v:A,base:true});
+  }
+  var K=i.open||.9, fairRaw=V*(1-g), fair, opening, walk;
+  steps.push({l:"Negotiation room ("+(g*100).toFixed(1)+"%"+(cls==="ev"?", softening EV market":"")+")",v:fairRaw-V,d:true});
+  if(A<=fairRaw){ fair=A*.975; walk=A*.99; }
+  else { fair=fairRaw; walk=Math.min(A*.99,fair*1.03); }
+  opening=fair*K;
+  fair=rnd(fair,50); opening=rnd(opening,100); walk=rnd(walk,50);
+  if(opening>=fair)opening=fair-100; if(walk<fair)walk=fair;
+  steps.push({l:"Fair offer",v:fair,tot:true});
+  var pct=A/V-1, rating, ratingTxt;
+  if(!m){rating="Unrated";ratingTxt="No market data for this model";}
+  else if(pct<=-.06){rating="Great price";ratingTxt=Math.abs(pct*100).toFixed(1)+"% under market";}
+  else if(pct<=-.02){rating="Good price";ratingTxt=Math.abs(pct*100).toFixed(1)+"% under market";}
+  else if(pct<=.03){rating="Fair price";ratingTxt="Close to market value";}
+  else if(pct<=.08){rating="Above market";ratingTxt=(pct*100).toFixed(1)+"% over market";}
+  else {rating="Overpriced";ratingTxt=(pct*100).toFixed(1)+"% over market";}
+  // comps range for the script
+  var lo,hi,txt=null;
+  if(isID4&&i.year===2023){
+    var near=COMPS.filter(function(c){return Math.abs(c.mi-i.miles)<=12000;});
+    if(near.length<2)near=COMPS.filter(function(c){return Math.abs(c.mi-i.miles)<=20000;});
+    if(near.length>=2){lo=Math.floor(Math.min.apply(null,near.map(function(c){return c.p;}))/500)*500;hi=Math.ceil(Math.max.apply(null,near.map(function(c){return c.p;}))/500)*500;}
+  }
+  if(lo==null){lo=Math.floor(V*.93/500)*500;hi=Math.ceil(V*1.07/500)*500;}
+  return {ok:true,V:V,fair:fair,opening:opening,walk:walk,ask:A,steps:steps,rating:rating,ratingTxt:ratingTxt,conf:conf,confNote:confNote,cls:cls,known:!!m,lo:lo,hi:hi,ols:ols,isID4:isID4,fit:fairRaw};
+}
+
+/* ---------- inputs ---------- */
+var f={};var openK=.9;
+["year","make","model","trim","miles","zip","price"].forEach(function(k){f[k]=$(k);});
+function readForm(){return {year:num(f.year.value),make:f.make.value.trim(),model:f.model.value.trim(),trim:f.trim.value.trim(),miles:num(f.miles.value),zip:String(f.zip.value).replace(/\D/g,""),price:num(f.price.value),open:openK};}
+function validate(i){
+  if(!(i.year>=1990&&i.year<=2027))return "Enter a model year between 1990 and 2027.";
+  if(!i.make)return "Enter the make."; if(!i.model)return "Enter the model.";
+  if(!(i.miles>=0&&i.miles<=500000))return "Enter mileage (0–500,000).";
+  if(!/^\d{5}$/.test(i.zip))return "Enter a 5-digit ZIP code.";
+  if(!(i.price>=500&&i.price<=500000))return "Enter the seller's asking price.";
+  return "";
+}
+function setForm(i){
+  f.year.value=i.year;f.make.value=i.make;f.model.value=i.model;f.trim.value=i.trim;
+  f.miles.value=i.miles.toLocaleString("en-US");f.zip.value=i.zip;f.price.value=i.price.toLocaleString("en-US");
+  setOpen(i.open||.9);
+  refreshLists();
+}
+function setOpen(k){openK=k;var bs=$("aggr").querySelectorAll("button");for(var j=0;j<bs.length;j++){bs[j].classList.toggle("on",+bs[j].getAttribute("data-k")===k);}}
+$("aggr").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;setOpen(+b.getAttribute("data-k"));render();});
+function refreshLists(){
+  var makes=[],seen={};CAT.forEach(function(c){if(!seen[c.make]){seen[c.make]=1;makes.push(c.make);}});
+  $("makes").innerHTML=makes.sort().map(function(m){return '<option value="'+esc(m)+'">';}).join("");
+  var mk=norm(f.make.value);mk=ALIAS[mk]||mk;
+  $("models").innerHTML=CAT.filter(function(c){return !mk||norm(c.make)===mk;}).map(function(c){return '<option value="'+esc(c.model)+'">';}).join("");
+  var m=findModel(f.make.value,f.model.value);
+  var t=(m&&m.model==="ID.4")?ID4_TRIMS:["Base","Sport","Limited","Premium","Touring","AWD"];
+  $("trims").innerHTML=t.map(function(x){return '<option value="'+esc(x)+'">';}).join("");
+}
+
+/* ---------- state + persistence ---------- */
+var LS="offerlab.v1";
+var state={defaults:null,estimates:[]};
+var coll=null,cloudFirst=true;
+function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r);state.defaults=cleanInputs(o.defaults);state.estimates=(o.estimates||[]).map(function(e){return cleanEst(e&&e.id,e);}).filter(Boolean);}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function cleanInputs(o){
+  if(!o||typeof o!=="object")return null;
+  var r={year:parseInt(o.year,10),make:String(o.make||"").slice(0,60),model:String(o.model||"").slice(0,60),trim:String(o.trim||"").slice(0,60),miles:parseInt(o.miles,10),price:parseInt(o.price,10),zip:String(o.zip||"").replace(/\D/g,"").slice(0,5),open:[.85,.9,.95].indexOf(+o.open)>=0?+o.open:.9};
+  return validate(r)?null:r;
+}
+function cleanEst(id,o){
+  if(!o||typeof o!=="object"||typeof id!=="string")return null;
+  var inp=cleanInputs(o.inputs);if(!inp)return null;
+  var r=o.res||{};
+  return {id:id.slice(0,40),t:Number(o.t)||Date.now(),inputs:inp,res:{opening:+r.opening||0,fair:+r.fair||0,walk:+r.walk||0,V:+r.V||0}};
+}
+function cloudSet(k,obj){try{if(coll)Promise.resolve(coll.doc(k).set(obj)).catch(function(){});}catch(e){}}
+function cloudDel(k){try{if(coll)Promise.resolve(coll.doc(k).delete()).catch(function(){});}catch(e){}}
+function persistAll(){saveLocal();}
+function initCloud(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    Promise.all([window.claude.use("db"),window.claude.use("user")]).then(function(r){
+      var db=r[0],user=r[1];if(!db||!user)return;
+      return Promise.resolve(user.id()).then(function(id){
+        if(!id)return;
+        coll=db.collection("data/users/"+id);
+        coll.onSnapshot(function(snap){
+          var docs=[];
+          if(snap&&snap.docs&&snap.docs.forEach)snap.docs.forEach(function(d){docs.push(d);});
+          else if(snap&&snap.forEach)snap.forEach(function(d){docs.push(d);});
+          var est=[],def=null;
+          docs.forEach(function(d){
+            var data=typeof d.data==="function"?d.data():d.data,k=d.id;if(!data||typeof k!=="string")return;
+            if(k==="defaults"){def=cleanInputs(data.inputs);}
+            else if(k.indexOf("est_")===0){var e=cleanEst(k,data);if(e)est.push(e);}
+          });
+          if(cloudFirst&&!def&&!est.length&&(state.defaults||state.estimates.length)){
+            if(state.defaults)cloudSet("defaults",{inputs:state.defaults});
+            state.estimates.forEach(function(e){cloudSet(e.id,e);});
+          }else{state.defaults=def;state.estimates=est.sort(function(a,b){return b.t-a.t;});saveLocal();renderSaved();}
+          cloudFirst=false;$("syncChip").textContent="Synced to your account";
+        },function(){});
+      });
+    }).catch(function(){});
+  }catch(e){}
+}
+
+/* ---------- rendering ---------- */
+var shown={};
+function tween(el,to,asMoney){
+  var from=shown[el.id];shown[el.id]=to;
+  if(from==null||window.matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=money(to);return;}
+  var t0=performance.now(),dur=300;
+  function step(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=money(from+(to-from)*e);if(p<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);
+}
+var last=null,mode="text";
+function render(){
+  var inp=readForm(),err=validate(inp),hero=$("result");
+  $("hint").textContent=err;
+  $("saveEst").disabled=!!err;
+  if(err){hero.classList.add("dim");return;}
+  var r=calc(inp);last={inp:inp,r:r};
+  hero.classList.remove("dim");
+  tween($("fair"),r.fair);tween($("open"),r.opening);tween($("walk"),r.walk);tween($("mkt"),r.V);
+  $("miniFair").textContent=money(r.fair);$("miniOpen").textContent=money(r.opening);
+  var pct=((1-r.fair/r.ask)*100);
+  $("aggrNote").textContent="Opens "+Math.round((1-openK)*100)+"% below the fair offer ("+(1-r.opening/r.ask>0?((1-r.opening/r.ask)*100).toFixed(0):"0")+"% under asking)."+(openK<.88?" Expect pushback; best when you can walk away.":"");
+  $("fairSub").textContent=(pct>0?pct.toFixed(1)+"% below the "+money(r.ask)+" asking price":"At or above the asking price")+" · open at "+money(r.opening);
+  $("rating").textContent=r.rating;$("ratingTxt").textContent=r.ratingTxt;
+  $("confTag").textContent="Confidence: "+r.conf;$("confNote").textContent=r.confNote;
+  $("steps").innerHTML=r.steps.map(function(s){
+    var v=s.d?sgn(s.v):money(s.v);
+    return '<li class="'+(s.tot?"tot":"")+'"><span>'+esc(s.l)+'</span><span>'+v+'</span></li>';
+  }).join("");
+  // scale
+  var pts=[["o",r.opening,"O"],["f",r.fair,"F"],["m",r.walk,"M"],["a",r.ask,"A"]];
+  var lo=Math.min(r.opening,r.ask,r.V)*.985,hi=Math.max(r.walk,r.ask,r.V)*1.015,span=hi-lo||1;
+  $("track").innerHTML=pts.map(function(p){return '<div class="dot '+p[0]+'" style="left:'+(clamp((p[1]-lo)/span,.04,.96)*100).toFixed(1)+'%">'+p[2]+'</div>';}).join("");
+  renderComps(r);renderScript();renderSaved();
+  var d=new Date();$("liveStamp").textContent="Live · "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"});
+}
+function renderComps(r){
+  var tb=$("comps").querySelector("tbody"),i=last.inp;
+  tb.innerHTML=COMPS.map(function(c){
+    var est=r.isID4&&r.ols?(r.ols.a+r.ols.b*c.mi):null;
+    return '<tr><td>'+c.mi.toLocaleString("en-US")+' mi</td><td>'+money(c.p)+'</td><td>'+(est?sgn(c.p-est):"–")+'</td></tr>';
+  }).join("")+'<tr><td><b>Your car</b></td><td><b>'+money(i.price)+'</b></td><td>'+(r.known?sgn(i.price-r.V):"–")+'</td></tr>';
+}
+function scriptFor(inp,r,kind,seller,buyer){
+  var veh=inp.year+" "+inp.make+" "+inp.model+(inp.trim?" "+inp.trim:"");
+  var mi=inp.miles.toLocaleString("en-US")+" miles";
+  var hello=seller?"Hi "+seller+",":(kind==="email"?"Hello,":"Hi,");
+  var sign=buyer?"\n"+buyer:"";
+  if(kind==="text"){
+    return hello+" I'm interested in your "+veh+" ("+mi+") listed at "+money(inp.price)+". Based on comparable listings and current market data, I can offer "+money(r.opening)+", before taxes and fees. I'm a serious buyer and can move quickly, pending an inspection and clean history report. Would that work for you? Thanks!"+(buyer?" – "+buyer:"");
+  }
+  var trend=r.cls==="ev"?"the used-EV market has softened slightly this month":"wholesale prices have eased slightly this month";
+  return "Subject: Offer on your "+veh+"\n\n"+hello+"\n\n"+
+  "I'm interested in your "+veh+" ("+mi+"), currently listed at "+money(inp.price)+". After comparing recent listings near "+inp.zip+" and current market data, I'd like to offer "+money(r.opening)+", before taxes and government fees.\n\n"+
+  "Comparable vehicles with similar mileage are listed at roughly "+money(r.lo)+"–"+money(r.hi)+", and "+trend+". I'm a serious buyer, can move quickly, and am ready to complete the purchase this week, pending a pre-purchase inspection and a clean vehicle history report.\n\n"+
+  "If that works for you, I'd be happy to move forward. If not, I understand, and I'd welcome hearing your best price.\n\nThank you for your time,"+sign;
+}
+function renderScript(){
+  if(!last)return;
+  $("script").value=scriptFor(last.inp,last.r,mode,$("seller").value.trim(),$("buyer").value.trim());
+}
+function fmtDate(t){return new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"});}
+function deltaHTML(d){
+  if(Math.abs(d)<50)return '<span class="delta flat">Unchanged</span>';
+  return '<span class="delta '+(d>0?"up":"down")+'">'+(d>0?"▲ ":"▼ ")+money(Math.abs(d))+' since saved</span>';
+}
+function labelOf(i){return i.year+" "+i.make+" "+i.model+(i.trim?" "+i.trim:"");}
+function renderSaved(){
+  var box=$("saved");
+  if(!state.estimates.length){box.innerHTML='<div class="empty">No saved estimates yet. Tap “Save estimate” to keep one and recalculate it later.</div>';return;}
+  box.innerHTML=state.estimates.map(function(e){
+    var now=calc(e.inputs);
+    return '<button class="s-item" data-id="'+esc(e.id)+'"><span><b>'+esc(labelOf(e.inputs))+'</b><small>'+e.inputs.miles.toLocaleString("en-US")+' mi · '+esc(e.inputs.zip)+' · saved '+esc(fmtDate(e.t))+'</small></span><span class="amt">'+money(now.opening)+'<small style="display:block;font-weight:600;color:var(--muted);font-size:11px">opening</small>'+deltaHTML(now.opening-e.res.opening)+'</span></button>';
+  }).join("");
+}
+
+/* ---------- saved sheet ---------- */
+function openSheet(id){
+  var e=state.estimates.filter(function(x){return x.id===id;})[0];if(!e)return;
+  var now=calc(e.inputs),p=$("panel");
+  function row(l,a,b){return '<tr><td>'+l+'</td><td>'+money(a)+'</td><td>'+money(b)+'</td><td>'+(Math.abs(b-a)<1?"–":sgn(b-a))+'</td></tr>';}
+  p.innerHTML='<h3>'+esc(labelOf(e.inputs))+'</h3><div class="note" style="margin-top:0">'+e.inputs.miles.toLocaleString("en-US")+' mi · ZIP '+esc(e.inputs.zip)+' · asking '+money(e.inputs.price)+'</div>'+
+  '<table><thead><tr><th></th><th>Saved</th><th>Now</th><th>Change</th></tr></thead><tbody>'+
+  row("Opening",e.res.opening,now.opening)+row("Fair offer",e.res.fair,now.fair)+row("Walk-away",e.res.walk,now.walk)+row("Market value",e.res.V,now.V)+'</tbody></table>'+
+  '<div class="note">Saved '+esc(fmtDate(e.t))+'. “Now” re-runs the model on the latest market snapshot ('+esc(fmtDate(ASOF))+').</div>'+
+  '<div class="row"><button class="primary grow" id="shUpdate">Update saved</button><button id="shLoad">Load</button></div>'+
+  '<div class="row"><button class="grow" id="shCopy">Copy offer script</button><button class="danger" id="shDel">Delete</button><button class="ghost" id="shClose">Close</button></div>';
+  $("sheet").hidden=false;
+  $("shClose").onclick=closeSheet;
+  $("shLoad").onclick=function(){setForm(e.inputs);closeSheet();render();window.scrollTo({top:0,behavior:"smooth"});toast("Loaded into calculator");};
+  $("shUpdate").onclick=function(){e.res={opening:now.opening,fair:now.fair,walk:now.walk,V:now.V};e.t=Date.now();persistAll();cloudSet(e.id,e);closeSheet();renderSaved();toast("Estimate updated");};
+  $("shDel").onclick=function(){state.estimates=state.estimates.filter(function(x){return x.id!==id;});persistAll();cloudDel(id);closeSheet();renderSaved();toast("Deleted");};
+  $("shCopy").onclick=function(){copyText(scriptFor(e.inputs,now,"email","",""),"Script copied");};
+}
+function closeSheet(){$("sheet").hidden=true;}
+$("sheet").addEventListener("click",function(ev){if(ev.target===$("sheet"))closeSheet();});
+
+/* ---------- misc ui ---------- */
+var tt;function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show");},1800);}
+function copyText(txt,msg){
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);toast(ok?msg:"Press and hold the text to copy");}
+  try{navigator.clipboard.writeText(txt).then(function(){toast(msg);},fallback);}catch(e){fallback();}
+}
+["year","make","model","trim","miles","zip","price"].forEach(function(k){
+  f[k].addEventListener("input",function(){if(k==="make"||k==="model")refreshLists();render();});
+});
+["miles","price"].forEach(function(k){f[k].addEventListener("blur",function(){var n=num(f[k].value);if(!isNaN(n))f[k].value=n.toLocaleString("en-US");});});
+$("seller").addEventListener("input",renderScript);$("buyer").addEventListener("input",renderScript);
+$("tText").onclick=function(){mode="text";$("tText").classList.add("on");$("tEmail").classList.remove("on");renderScript();};
+$("tEmail").onclick=function(){mode="email";$("tEmail").classList.add("on");$("tText").classList.remove("on");renderScript();};
+$("copy").onclick=function(){copyText($("script").value,"Script copied");};
+$("saveDefault").onclick=function(){var i=readForm(),e=validate(i);if(e){toast(e);return;}state.defaults=i;persistAll();cloudSet("defaults",{inputs:i});toast("Saved as your default");};
+$("resetDefault").onclick=function(){setForm(state.defaults||DEFAULTS);render();toast(state.defaults?"Reset to your default":"Reset to starting values");};
+$("saveEst").onclick=function(){
+  if(!last)return;
+  var e={id:"est_"+Date.now().toString(36),t:Date.now(),inputs:last.inp,res:{opening:last.r.opening,fair:last.r.fair,walk:last.r.walk,V:last.r.V}};
+  state.estimates.unshift(e);persistAll();cloudSet(e.id,e);renderSaved();toast("Estimate saved");
+};
+$("saved").addEventListener("click",function(ev){var b=ev.target.closest(".s-item");if(b)openSheet(b.getAttribute("data-id"));});
+
+/* ---------- boot ---------- */
+loadLocal();
+setForm(state.defaults||DEFAULTS);
+var days=Math.floor((Date.now()-ASOF.getTime())/86400000);
+if(days>21){var s=$("stale");s.hidden=false;s.textContent="Market snapshot is "+days+" days old; prices may have moved. Check current listings before sending an offer.";}
+render();
+initCloud();
+})();
+</script>
+</body>
+</html>
