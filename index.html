@@ -3,40 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FairOffer — Used Car Fair Value & Negotiation Calculator</title>
+  <title>FairOffer Auto - Live Car Offer Calculator</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              950: '#090D16',
-              900: '#0F172A',
-              800: '#1E293B',
-              700: '#334155',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F1F5F9;
-      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+
+    /* Hide number input spin buttons for cleaner mobile typing */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Smooth transitions for price markers and drawers */
+    .spectrum-marker {
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -46,1379 +50,1404 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: #cbd5e1;
       border-radius: 9999px;
-    }
-    @keyframes pulseSubtle {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
-    }
-    .animate-pulse-subtle {
-      animation: pulseSubtle 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
   </style>
 </head>
-<body class="min-h-screen pb-28 sm:pb-12 antialiased selection:bg-emerald-500 selection:text-white">
+<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+  <!-- Main Mobile-First Centered Container -->
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-12">
 
-  <!-- Top App Header -->
-  <header class="bg-brand-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-md">
-    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-inner">
-          <svg class="w-5 h-5 text-brand-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-lg font-extrabold tracking-tight leading-none">FairOffer</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Dec 1, 2026</span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">Live Market & On-the-Lot Offer Desk</p>
-        </div>
-      </div>
-
-      <!-- View Switcher Tabs (Calculator vs Saved Estimates) -->
-      <div class="flex items-center bg-brand-800 p-1 rounded-xl border border-slate-700/80">
-        <button id="tabCalculator" onclick="switchTab('calculator')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-brand-900 shadow-sm">
-          Calculator
-        </button>
-        <button id="tabSaved" onclick="switchTab('saved')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
-          <span>Saved</span>
-          <span id="savedCountBadge" class="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-emerald-500 text-brand-950 tabular-nums">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content Wrapper -->
-  <main class="max-w-2xl mx-auto px-3.5 sm:px-5 pt-4 space-y-4">
-
-    <!-- ==================== CALCULATOR VIEW ==================== -->
-    <div id="calculatorView" class="space-y-4">
-
-      <!-- HERO NEGOTIATION CARD -->
-      <section class="bg-brand-900 text-white rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-800 relative overflow-hidden">
-        <!-- Subtle ambient glow -->
-        <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <!-- Strategy Mode Segmented Toggle -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-slate-800">
-          <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Negotiation Stance</span>
-            <span id="strategySubtitle" class="text-xs text-slate-300">Collaborative anchor near local fair market value</span>
-          </div>
-
-          <div class="grid grid-cols-2 bg-brand-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto sm:min-w-[230px]" role="group" aria-label="Offer Strategy">
-            <button type="button" id="btnModeBalanced" onclick="setOfferMode('balanced')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-brand-950 shadow">
-              <span>Balanced</span>
-            </button>
-            <button type="button" id="btnModeFirm" onclick="setOfferMode('firm')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
-              <span>Firm Offer</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Primary Offer Numbers -->
-        <div class="grid grid-cols-12 gap-3 pt-4 items-end">
-          <!-- Recommended Opening Offer -->
-          <div class="col-span-7 sm:col-span-7">
-            <div class="flex items-center gap-1.5">
-              <span id="openingOfferLabel" class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Balanced Opening Offer</span>
-            </div>
-            <div id="heroOpeningOffer" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white tabular-nums mt-1">
-              $19,910
-            </div>
-            <p id="openingDiscountNote" class="text-xs text-slate-400 mt-1 tabular-nums">
-              4.5% below fair value ($940 buffer)
-            </p>
-          </div>
-
-          <!-- Walk-Away Ceiling -->
-          <div class="col-span-5 sm:col-span-5 bg-brand-800/80 rounded-2xl p-3 border border-slate-700/70 text-right">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300 flex items-center justify-end gap-1">
-              <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              Walk-Away Max
-            </span>
-            <div id="heroWalkAway" class="text-xl sm:text-2xl font-extrabold text-rose-200 tabular-nums mt-0.5">
-              $21,370
-            </div>
-            <span id="walkAwayNote" class="text-[11px] text-slate-400 block mt-0.5">Hard ceiling (+2.5%)</span>
-          </div>
-        </div>
-
-        <!-- Secondary Key Benchmarks Strip -->
-        <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-slate-800/90">
-          <!-- Fair Market Value -->
-          <div class="bg-brand-800/50 rounded-2xl p-3 border border-slate-800">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[11px] font-medium text-slate-400">Est. Fair Value</span>
-              <span id="valuationSourceBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Dec 1, '26</span>
-            </div>
-            <div class="flex items-baseline justify-between mt-1">
-              <span id="heroFairValue" class="text-lg sm:text-xl font-bold text-white tabular-nums">$20,850</span>
-              <button type="button" onclick="toggleManualFmvEditor()" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
-                Adjust
-              </button>
-            </div>
-            <div id="compRangeLabel" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">
-              SoCal comps: $19,920 – $21,255
-            </div>
-          </div>
-
-          <!-- Dealer Price vs Fair Value Variance -->
-          <div id="varianceCard" class="bg-rose-500/15 rounded-2xl p-3 border border-rose-500/40">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-medium text-slate-300">Dealer vs. Fair</span>
-              <span id="varianceStatusBadge" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300">High Markup</span>
-            </div>
-            <div id="heroVarianceDollar" class="text-lg sm:text-xl font-extrabold text-rose-300 tabular-nums mt-1">
-              +$2,150
-            </div>
-            <div id="heroVariancePercent" class="text-[11px] font-semibold text-rose-200/90 mt-0.5 tabular-nums">
-              +10.3% above market
-            </div>
-          </div>
-        </div>
-
-        <!-- Optional Manual FMV Override Drawer -->
-        <div id="manualFmvDrawer" class="hidden mt-3 bg-brand-950/90 rounded-2xl p-3 border border-slate-700">
-          <div class="flex items-center justify-between gap-2">
-            <label for="manualFmvInput" class="text-xs font-semibold text-slate-300">Custom Fair Market Value ($)</label>
-            <button type="button" onclick="clearManualFmv()" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300">Reset to Auto</button>
-          </div>
-          <div class="flex gap-2 mt-1.5">
-            <input id="manualFmvInput" type="number" inputmode="numeric" placeholder="e.g. 21350" oninput="handleManualFmvChange(this.value)"
-              class="w-full bg-brand-800 border border-slate-600 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-emerald-400" />
-          </div>
-        </div>
-
-        <!-- Visual Price Spectrum Bar -->
-        <div class="mt-4 pt-3 border-t border-slate-800/80">
-          <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400 mb-2">
-            <span>PRICE SPECTRUM</span>
-            <span id="targetCloseLabel" class="text-slate-300 tabular-nums">Target Close: $20,850</span>
-          </div>
-          <div class="relative h-3 bg-brand-950 rounded-full overflow-hidden border border-slate-800">
-            <!-- Range fill between Opening Offer and Walk-Away -->
-            <div id="spectrumNegotiationZone" class="absolute top-0 bottom-0 bg-gradient-to-r from-emerald-500 via-teal-400 to-rose-400 opacity-85 transition-all duration-300" style="left: 15%; width: 45%;"></div>
-            <!-- Fair Value Marker -->
-            <div id="spectrumFmvMarker" class="absolute top-0 bottom-0 w-0.5 bg-white z-10 transition-all duration-300" style="left: 48%;" title="Fair Market Value"></div>
-            <!-- Dealer Price Marker -->
-            <div id="spectrumDealerMarker" class="absolute top-0 bottom-0 w-1.5 bg-amber-400 z-20 transition-all duration-300" style="left: 85%;" title="Dealer Asking Price"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] mt-1.5 text-slate-400 tabular-nums">
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>Open: <strong id="specOpenVal" class="text-slate-200">$19,910</strong></span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-white inline-block"></span>Fair: <strong id="specFairVal" class="text-slate-200">$20,850</strong></span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>Ask: <strong id="specAskVal" class="text-slate-200">$23,000</strong></span>
-          </div>
-        </div>
-
-        <!-- Quick Action Buttons inside Hero -->
-        <div class="grid grid-cols-2 gap-2.5 mt-4">
-          <button type="button" onclick="copyNegotiationPitch()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-brand-950 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/40">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+    <!-- Sticky App Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 py-3.5">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-700 flex items-center justify-center text-white shadow-sm shrink-0">
+            <!-- Shield + Car SVG Icon -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
             </svg>
-            <span>Copy Offer Script</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-extrabold tracking-tight text-slate-900 leading-none">FairOffer Auto</h1>
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                Live
+              </span>
+            </div>
+            <p class="text-xs font-medium text-slate-500 mt-1">Late-2026 Market Data</p>
+          </div>
+        </div>
+
+        <!-- Saved Estimates Drawer Trigger -->
+        <button
+          id="openSavedBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 active:scale-[0.98] text-slate-800 text-xs font-semibold transition"
+          aria-label="Open Saved Estimates"
+        >
+          <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+          </svg>
+          <span>Saved</span>
+          <span
+            id="savedCountBadge"
+            class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold tabular-nums"
+          >0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Flow -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- SECTION 1: Vehicle & Listing Details Card -->
+      <section aria-labelledby="vehicleDetailsHeading" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3.5">
+          <div>
+            <h2 id="vehicleDetailsHeading" class="text-sm font-bold text-slate-900">Vehicle &amp; Listing Details</h2>
+            <p class="text-xs text-slate-500">Edit any field to recalculate instantly</p>
+          </div>
+          <span id="customDefaultIndicator" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+            Custom Default Active
+          </span>
+        </div>
+
+        <!-- Inputs Grid -->
+        <div class="space-y-3">
+          <!-- Row 1: Year & Make -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-1">
+              <label for="inputYear" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Year</label>
+              <input
+                id="inputYear"
+                type="number"
+                inputmode="numeric"
+                min="1995"
+                max="2027"
+                value="2023"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition tabular-nums"
+              />
+            </div>
+            <div class="col-span-2">
+              <label for="inputMake" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Make</label>
+              <input
+                id="inputMake"
+                type="text"
+                value="Volkswagen"
+                placeholder="e.g. Volkswagen"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Row 2: Model & Trim -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="inputModel" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Model</label>
+              <input
+                id="inputModel"
+                type="text"
+                value="ID.4"
+                placeholder="e.g. ID.4"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+            </div>
+            <div>
+              <label for="inputTrim" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Trim</label>
+              <input
+                id="inputTrim"
+                type="text"
+                value="Pro S RWD"
+                placeholder="e.g. Pro S RWD"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Row 3: Mileage & Retail Asking Price -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="inputMileage" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Mileage</label>
+              <div class="relative">
+                <input
+                  id="inputMileage"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  step="100"
+                  value="30600"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white pl-3 pr-9 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition tabular-nums"
+                />
+                <span class="absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-400 pointer-events-none">mi</span>
+              </div>
+            </div>
+            <div>
+              <label for="inputRetail" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Retail Asking</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-sm font-bold text-slate-400 pointer-events-none">$</span>
+                <input
+                  id="inputRetail"
+                  type="number"
+                  inputmode="numeric"
+                  min="500"
+                  step="100"
+                  value="23000"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white pl-7 pr-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition tabular-nums"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 4: ZIP Code + Live Regional Badge -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="inputZip" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">ZIP Code</label>
+              <span id="regionBadge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span id="regionBadgeText">SoCal / West Coast</span>
+              </span>
+            </div>
+            <input
+              id="inputZip"
+              type="text"
+              inputmode="numeric"
+              maxlength="5"
+              value="92081"
+              placeholder="5-digit ZIP"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition tabular-nums tracking-wide"
+            />
+          </div>
+        </div>
+
+        <!-- Action Row: Save as Default, Reset Defaults, Save Estimate -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-2">
+          <button
+            id="saveDefaultBtn"
+            type="button"
+            class="flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 active:scale-[0.98] text-slate-700 text-xs font-semibold transition text-center"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>Set Default</span>
           </button>
 
-          <button type="button" onclick="saveCurrentEstimate()" class="py-2.5 px-3 rounded-xl bg-brand-800 hover:bg-slate-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm border border-slate-700 transition-all flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          <button
+            id="resetDefaultBtn"
+            type="button"
+            class="flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 active:scale-[0.98] text-slate-700 text-xs font-semibold transition text-center"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Reset</span>
+          </button>
+
+          <button
+            id="saveEstimateBtn"
+            type="button"
+            class="flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition text-center"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"></path>
             </svg>
             <span>Save Estimate</span>
           </button>
         </div>
       </section>
 
-      <!-- LIVE MARKET COMPS & AI GROUNDING CARD -->
-      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90">
-        <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h2 class="text-sm font-bold text-slate-900">Dec 1, 2026 Market Data</h2>
-              <span id="regionPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">SoCal • ZIP 92081</span>
-            </div>
-            <div id="calibrationBadge" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Calibrated to Dec 1, 2026 Market Data • -9.4% 90d Trend</span>
-            </div>
-            <p id="marketInsightText" class="text-xs text-slate-600 pt-0.5 leading-relaxed">
-              CarGurus index averages $21,255 (-2.79% 30d / -9.44% 90d) and KBB Fair Purchase sits at $19,920. Local SoCal CPO comps (28k–34.8k mi) span $20,652–$23,051, putting weighted FMV at $20,850.
+      <!-- SECTION 2: Offer Output Card (Dark Slate/Indigo Gradient) -->
+      <section aria-labelledby="offerOutputHeading" class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white p-5 shadow-lg border border-slate-800">
+        <!-- Vehicle Summary & Discount Pill -->
+        <div class="flex items-start justify-between gap-2 pb-3.5 border-b border-white/10">
+          <div>
+            <p id="vehicleSummaryText" class="text-xs font-semibold text-indigo-200 leading-snug">
+              2023 Volkswagen ID.4 Pro S RWD • 30,600 mi
+            </p>
+            <p id="zipSummaryText" class="text-[11px] text-slate-400 mt-0.5">
+              ZIP 92081 • Asking $23,000
             </p>
           </div>
-
-          <button type="button" id="btnFetchLiveComps" onclick="fetchLiveMarketComps()" class="shrink-0 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm">
-            <svg id="liveCompsSpinner" class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span id="liveCompsBtnText">Live Market Sync</span>
-          </button>
-        </div>
-
-        <!-- Expandable / Populated Live Comps Breakdown -->
-        <div id="liveCompsResultBox" class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
-          <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/70">
-            <span id="compLowLabel" class="text-[10px] font-semibold uppercase text-slate-500 block">KBB Fair Purchase</span>
-            <span id="compLowDisplay" class="text-xs sm:text-sm font-bold text-slate-800 tabular-nums">$19,920</span>
-          </div>
-          <div class="bg-emerald-50/70 rounded-xl p-2 border border-emerald-200/80">
-            <span id="compMidLabel" class="text-[10px] font-semibold uppercase text-emerald-700 block">Weighted FMV</span>
-            <span id="compMidDisplay" class="text-xs sm:text-sm font-extrabold text-emerald-800 tabular-nums">$20,850</span>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/70">
-            <span id="compHighLabel" class="text-[10px] font-semibold uppercase text-slate-500 block">CarGurus Index</span>
-            <span id="compHighDisplay" class="text-xs sm:text-sm font-bold text-slate-800 tabular-nums">$21,255</span>
-          </div>
-        </div>
-        <div id="groundingSourcesContainer" class="hidden mt-2.5 text-[11px] text-slate-500 flex flex-wrap gap-1.5 items-center"></div>
-      </section>
-
-      <!-- VEHICLE & DEALER INPUTS FORM -->
-      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Vehicle & Dealer Details</h2>
-            <p class="text-xs text-slate-500">Updates market value & offer math in real time</p>
-          </div>
-          <span id="customDefaultIndicator" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            Custom Default Active
+          <span
+            id="discountOffAskingBadge"
+            class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 tabular-nums"
+          >
+            -11.1% off ask
           </span>
         </div>
 
-        <!-- Form Grid -->
-        <div class="grid grid-cols-12 gap-3">
-          <!-- Year -->
-          <div class="col-span-4 sm:col-span-3">
-            <label for="inputYear" class="block text-xs font-semibold text-slate-700 mb-1">Year</label>
-            <input id="inputYear" type="number" inputmode="numeric" min="1995" max="2027" value="2023" oninput="onInputChanged()"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+        <!-- 3-Tier Offer Stance Segmented Toggle -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Offer Stance</span>
+            <span id="stanceHintText" class="text-[11px] font-medium text-indigo-300">5.5% below fair value</span>
           </div>
-
-          <!-- Make -->
-          <div class="col-span-8 sm:col-span-4">
-            <label for="inputMake" class="block text-xs font-semibold text-slate-700 mb-1">Make</label>
-            <input id="inputMake" type="text" value="Volkswagen" placeholder="e.g. Volkswagen" oninput="onInputChanged()"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          <div role="group" aria-label="Offer Stance" class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/10 backdrop-blur-sm">
+            <button
+              type="button"
+              data-stance="firm"
+              class="stance-btn py-2 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white"
+            >
+              Firm
+            </button>
+            <button
+              type="button"
+              data-stance="balanced"
+              class="stance-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-indigo-500 text-white shadow-sm"
+            >
+              Balanced
+            </button>
+            <button
+              type="button"
+              data-stance="gentle"
+              class="stance-btn py-2 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white"
+            >
+              Gentle
+            </button>
           </div>
+        </div>
 
-          <!-- Model -->
-          <div class="col-span-6 sm:col-span-5">
-            <label for="inputModel" class="block text-xs font-semibold text-slate-700 mb-1">Model</label>
-            <input id="inputModel" type="text" value="ID.4" placeholder="e.g. ID.4" oninput="onInputChanged()"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
-          </div>
-
-          <!-- Trim -->
-          <div class="col-span-6 sm:col-span-6">
-            <label for="inputTrim" class="block text-xs font-semibold text-slate-700 mb-1">Trim</label>
-            <input id="inputTrim" type="text" value="Pro S RWD" placeholder="e.g. Pro S RWD" oninput="onInputChanged()"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
-          </div>
-
-          <!-- Mileage -->
-          <div class="col-span-6 sm:col-span-6">
-            <label for="inputMileage" class="block text-xs font-semibold text-slate-700 mb-1">Mileage</label>
-            <div class="relative">
-              <input id="inputMileage" type="number" inputmode="numeric" min="0" step="100" value="30600" oninput="onInputChanged()"
-                class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white pl-3 pr-10 py-2.5 text-sm font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 pointer-events-none">mi</span>
+        <!-- Recommended Opening Offer Display -->
+        <div class="mt-5 flex items-end justify-between gap-3">
+          <div>
+            <p id="offerOutputHeading" class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Recommended Opening Offer
+            </p>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <span id="openingOfferDisplay" class="text-4xl sm:text-[42px] font-extrabold tracking-tight text-white tabular-nums leading-none">
+                $20,450
+              </span>
+              <span id="savingsAmountText" class="text-xs font-semibold text-emerald-400 tabular-nums">
+                Save $2,550
+              </span>
             </div>
           </div>
 
-          <!-- Retail / Dealer Asking Price -->
-          <div class="col-span-7 sm:col-span-7">
-            <label for="inputRetailPrice" class="block text-xs font-semibold text-slate-700 mb-1">Dealer / Retail Price</label>
-            <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500 pointer-events-none">$</span>
-              <input id="inputRetailPrice" type="number" inputmode="numeric" min="500" step="100" value="23000" oninput="onInputChanged()"
-                class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white pl-7 pr-3 py-2.5 text-base font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          <!-- One-tap Copy Offer Amount Pill -->
+          <button
+            id="copyOfferPillBtn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-semibold text-white border border-white/15 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyOfferPillLabel">Copy</span>
+          </button>
+        </div>
+
+        <!-- Visual Horizontal Price Spectrum Bar -->
+        <div class="mt-5 pt-2">
+          <!-- Top Marker Labels -->
+          <div class="relative h-5 text-[10px] font-semibold">
+            <span
+              id="markerLabelOffer"
+              class="spectrum-marker absolute -translate-x-1/2 text-emerald-300 whitespace-nowrap"
+              style="left: 18%;"
+            >Offer</span>
+            <span
+              id="markerLabelCeiling"
+              class="spectrum-marker absolute -translate-x-1/2 text-amber-300 whitespace-nowrap"
+              style="left: 44%;"
+            >Ceiling</span>
+            <span
+              id="markerLabelFair"
+              class="spectrum-marker absolute -translate-x-1/2 text-indigo-300 whitespace-nowrap"
+              style="left: 62%;"
+            >Fair Val</span>
+            <span
+              id="markerLabelAsk"
+              class="spectrum-marker absolute -translate-x-full text-slate-400 whitespace-nowrap"
+              style="left: 100%;"
+            >Ask</span>
+          </div>
+
+          <!-- Spectrum Track -->
+          <div class="relative h-3 rounded-full bg-slate-800/90 border border-white/10 overflow-visible my-1">
+            <!-- Negotiation Zone Highlight (Opening Offer to Target Ceiling) -->
+            <div
+              id="negotiationZoneBar"
+              class="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-emerald-400 to-amber-400 opacity-85 transition-all duration-300"
+              style="left: 18%; width: 26%;"
+            ></div>
+
+            <!-- Opening Offer Dot -->
+            <div
+              id="markerDotOffer"
+              class="spectrum-marker absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-emerald-400 border-2 border-slate-950 shadow"
+              style="left: 18%;"
+              title="Opening Offer"
+            ></div>
+
+            <!-- Target Ceiling Dot -->
+            <div
+              id="markerDotCeiling"
+              class="spectrum-marker absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-slate-950 shadow"
+              style="left: 44%;"
+              title="Target Ceiling"
+            ></div>
+
+            <!-- Fair Value Dot -->
+            <div
+              id="markerDotFair"
+              class="spectrum-marker absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-indigo-400 border-2 border-slate-950 shadow"
+              style="left: 62%;"
+              title="Estimated Fair Value"
+            ></div>
+
+            <!-- Retail Ask Dot -->
+            <div
+              id="markerDotAsk"
+              class="spectrum-marker absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-slate-400 border-2 border-slate-950"
+              style="left: 98%;"
+              title="Dealer Asking Price"
+            ></div>
+          </div>
+
+          <!-- Bottom Min/Max Legend -->
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5 tabular-nums">
+            <span id="spectrumMinLabel">Trade ~$17,950</span>
+            <span id="spectrumMaxLabel">Ask $23,000</span>
+          </div>
+        </div>
+
+        <!-- Single 3-Column Benchmark Strip -->
+        <div class="mt-4 pt-4 border-t border-white/10 grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-2xl bg-white/[0.06] px-2 py-2.5 border border-white/[0.06]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">Target Ceiling</p>
+            <p id="targetCeilingValue" class="text-sm sm:text-base font-extrabold text-white mt-0.5 tabular-nums">$21,100</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Walk-away max</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.06] px-2 py-2.5 border border-white/[0.06]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">Est. Fair Value</p>
+            <p id="fairValueBenchmark" class="text-sm sm:text-base font-extrabold text-white mt-0.5 tabular-nums">$21,650</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Retail market</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.06] px-2 py-2.5 border border-white/[0.06]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-300">Private / Trade</p>
+            <p id="privateTradeValue" class="text-xs sm:text-sm font-extrabold text-white mt-1 tabular-nums">$19.7k / $18.0k</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">PP / Wholesale</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Late-2026 Valuation Breakdown Card -->
+      <section aria-labelledby="breakdownHeading" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 id="breakdownHeading" class="text-sm font-bold text-slate-900">Late-2026 Valuation Breakdown</h2>
+            <p class="text-xs text-slate-500">Buyer-perspective adjustments from asking price</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+            Dec 2026 Index
+          </span>
+        </div>
+
+        <!-- Step-by-step Math Rows -->
+        <div class="divide-y divide-slate-100 text-xs">
+          <!-- Row 0: Dealer Asking Price -->
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-semibold text-slate-800">Dealer Asking Price</p>
+              <p class="text-[11px] text-slate-400">Listed retail baseline</p>
             </div>
+            <span id="bdAskingRetail" class="font-bold text-slate-900 text-sm tabular-nums">$23,000</span>
           </div>
 
-          <!-- ZIP Code -->
-          <div class="col-span-5 sm:col-span-5">
-            <label for="inputZip" class="block text-xs font-semibold text-slate-700 mb-1">ZIP Code</label>
-            <input id="inputZip" type="text" inputmode="numeric" maxlength="5" value="92081" placeholder="92081" oninput="onInputChanged()"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3 py-2.5 text-base font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          <!-- Row 1: Dealer Retail Margin & Prep -->
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-semibold text-slate-800">Dealer Retail Margin &amp; Prep</p>
+              <p class="text-[11px] text-slate-400">Typical 7.0% dealer pack &amp; negotiation spread</p>
+            </div>
+            <span id="bdRetailSpread" class="font-semibold text-emerald-600 tabular-nums">-$1,610</span>
           </div>
-        </div>
 
-        <!-- Default Management Controls -->
-        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-          <button type="button" onclick="saveInputsAsDefault()" class="flex-1 py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200">
-            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-            </svg>
-            <span>Save Inputs as Default</span>
-          </button>
+          <!-- Row 2: Mileage Adjustment -->
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p id="bdMileageLabel" class="font-semibold text-slate-800">Mileage Adjustment (30,600 mi)</p>
+              <p id="bdMileageSub" class="text-[11px] text-slate-400">vs. 39,000 mi expected (12k/yr)</p>
+            </div>
+            <span id="bdMileageAdj" class="font-semibold text-rose-600 tabular-nums">+$670</span>
+          </div>
 
-          <button type="button" id="btnResetFactory" onclick="resetToFactoryDefaults()" class="py-2.5 px-3.5 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span>Reset Factory ('23 ID.4)</span>
-          </button>
+          <!-- Row 3: Regional Market Index -->
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p id="bdRegionLabel" class="font-semibold text-slate-800">Regional Market (SoCal / West)</p>
+              <p id="bdRegionSub" class="text-[11px] text-slate-400">ZIP 92081 local demand &amp; transport index</p>
+            </div>
+            <span id="bdRegionAdj" class="font-semibold text-rose-600 tabular-nums">+$740</span>
+          </div>
+
+          <!-- Row 4: Late-2026 EV / Powertrain Segment Adjustment -->
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p id="bdSegmentLabel" class="font-semibold text-slate-800">Late-2026 EV Segment Adjustment</p>
+              <p id="bdSegmentSub" class="text-[11px] text-slate-400">Post-Sept 2025 used EV tax credit expiration softness (-2.5%)</p>
+            </div>
+            <span id="bdSegmentAdj" class="font-semibold text-emerald-600 tabular-nums">-$575</span>
+          </div>
+
+          <!-- Row 5: Trim & Drivetrain Calibration -->
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p id="bdTrimLabel" class="font-semibold text-slate-800">Trim &amp; Drivetrain Calibration</p>
+              <p id="bdTrimSub" class="text-[11px] text-slate-400">Pro S RWD seasonal demand &amp; spec curve</p>
+            </div>
+            <span id="bdTrimAdj" class="font-semibold text-emerald-600 tabular-nums">-$575</span>
+          </div>
+
+          <!-- Footer Subtotal: Estimated Market Fair Value -->
+          <div class="pt-3 pb-1 flex items-center justify-between bg-slate-50/90 -mx-2 px-3 rounded-2xl mt-1">
+            <div>
+              <span class="font-bold text-slate-900 text-xs sm:text-sm">Estimated Market Fair Value</span>
+              <p class="text-[10px] text-slate-500">Realistic out-the-door retail market benchmark</p>
+            </div>
+            <span id="bdFairValue" class="font-extrabold text-base text-slate-900 tabular-nums">$21,650</span>
+          </div>
         </div>
       </section>
 
-      <!-- VALUATION FACTOR BREAKDOWN CARD -->
-      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Calculation Breakdown (Dec 1, 2026)</h3>
-        <div class="space-y-2 text-xs">
-          <div class="flex justify-between items-center py-1 border-b border-slate-100">
-            <span class="text-slate-600">Base Model & Trim Benchmark (Dec 2026)</span>
-            <span id="breakdownBase" class="font-semibold text-slate-900 tabular-nums">$20,750</span>
+      <!-- SECTION 4: Ready-to-Send Offer Script Card (Bottom of Page) -->
+      <section aria-labelledby="offerScriptHeading" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="offerScriptHeading" class="text-sm font-bold text-slate-900">Ready-to-Send Offer Script</h2>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                Polite &amp; Direct
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Tailored to your vehicle, comps &amp; selected stance</p>
           </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-100">
-            <span id="breakdownMileageLabel" class="text-slate-600">Mileage Adjustment (30,600 vs 36,000 avg)</span>
-            <span id="breakdownMileage" class="font-semibold text-emerald-600 tabular-nums">+$650</span>
-          </div>
-          <div class="flex justify-between items-center py-1 border-b border-slate-100">
-            <span id="breakdownRegionLabel" class="text-slate-600">SoCal EV / 90-Day -9.44% Trend Factor (92081)</span>
-            <span id="breakdownRegion" class="font-semibold text-slate-900 tabular-nums">-$550</span>
-          </div>
-          <div class="flex justify-between items-center pt-1 font-bold text-slate-900">
-            <span>Calculated Fair Market Value</span>
-            <span id="breakdownTotal" class="text-sm text-emerald-700 tabular-nums">$20,850</span>
-          </div>
+
+          <button
+            id="copyScriptBtn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold shadow-sm transition"
+          >
+            <svg id="copyScriptIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyScriptBtnText">Copy Script</span>
+          </button>
+        </div>
+
+        <!-- Script Message Box -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5">
+          <p id="offerScriptText" class="text-xs sm:text-[13px] leading-relaxed text-slate-700 whitespace-pre-line font-normal"></p>
         </div>
       </section>
 
-    </div>
+    </main>
+  </div>
 
-    <!-- ==================== SAVED ESTIMATES VIEW ==================== -->
-    <div id="savedView" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90 flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Saved Estimates</h2>
-          <p class="text-xs text-slate-500">Tap any vehicle to reload and recalculate</p>
-        </div>
-        <button type="button" onclick="switchTab('calculator')" class="py-2 px-3 rounded-xl bg-brand-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
-          + New Calc
-        </button>
-      </div>
+  <!-- SLIDE-OVER SAVED ESTIMATES DRAWER -->
+  <div id="savedDrawerBackdrop" class="drawer-backdrop fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden opacity-0" aria-hidden="true"></div>
 
-      <div id="savedEstimatesList" class="space-y-3">
-        <!-- Populated dynamically -->
-      </div>
-    </div>
-
-  </main>
-
-  <!-- STICKY MOBILE QUICK-GLANCE FOOTER BAR -->
-  <div id="stickyMobileBar" class="fixed bottom-0 inset-x-0 z-30 bg-brand-950/95 backdrop-blur-md text-white border-t border-slate-800 px-4 py-2.5 sm:hidden shadow-2xl">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+  <aside
+    id="savedDrawerPanel"
+    aria-label="Saved Estimates"
+    class="drawer-panel fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col translate-x-full"
+  >
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
       <div>
-        <span id="stickyModeText" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">Balanced Open</span>
-        <span id="stickyOpenPrice" class="text-lg font-extrabold tabular-nums leading-tight">$19,910</span>
+        <h3 class="text-base font-extrabold text-slate-900">Saved Estimates</h3>
+        <p class="text-xs text-slate-500">Tap any vehicle to load &amp; recalculate</p>
       </div>
+      <button
+        id="closeSavedBtn"
+        type="button"
+        class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
+        aria-label="Close Saved Estimates"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
 
-      <div class="text-center border-x border-slate-800 px-3">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Fair Value</span>
-        <span id="stickyFairPrice" class="text-sm font-bold text-slate-200 tabular-nums">$20,850</span>
-      </div>
+    <!-- Drawer List Body -->
+    <div id="savedEstimatesList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Populated dynamically via JS -->
+    </div>
 
-      <div class="text-right">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300 block">Walk-Away</span>
-        <span id="stickyWalkPrice" class="text-lg font-extrabold text-rose-200 tabular-nums leading-tight">$21,370</span>
-      </div>
+    <!-- Drawer Footer -->
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+      <span id="drawerCountSummary" class="text-xs font-medium text-slate-500">0 saved vehicles</span>
+      <button
+        id="clearAllSavedBtn"
+        type="button"
+        class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition hidden"
+      >
+        Clear All
+      </button>
+    </div>
+  </aside>
+
+  <!-- TOAST NOTIFICATION -->
+  <div
+    id="toastContainer"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3"
+  >
+    <div class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-white/10 whitespace-nowrap">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Saved!</span>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 2. DETERMINISTIC DECEMBER 1, 2026 USED VEHICLE MARKET VALUATION ENGINE
-    // =========================================================================
-    /**
-     * Computes an instant, deterministic fair market retail value calibrated to
-     * December 1, 2026 market conditions:
-     * - 2023 VW ID.4 Pro S RWD (30,600 mi, ZIP 92081) = $20,850 weighted FMV
-     *   anchored by KBB Fair Purchase ($19,920), CarGurus Index ($21,255, -2.79% 30d /
-     *   -9.44% 90d), and live SoCal CPO dealer comps ($20,652–$23,051).
-     */
-    function calculateDeterministicValuation(inputs) {
-      const year = Math.max(1995, Math.min(2027, parseInt(inputs.year, 10) || 2023));
-      const makeRaw = (inputs.make || '').trim();
-      const modelRaw = (inputs.model || '').trim();
-      const trimRaw = (inputs.trim || '').trim();
-      const mileage = Math.max(0, parseInt(inputs.mileage, 10) || 0);
-      const zip = (inputs.zip || '92081').trim();
-
-      const makeLower = makeRaw.toLowerCase();
-      const modelLower = modelRaw.toLowerCase();
-      const trimLower = trimRaw.toLowerCase();
-
-      // Check if this is the 2023 VW ID.4 baseline vehicle
-      const isVwId4 = (makeLower.includes('volkswagen') || makeLower === 'vw') && modelLower.includes('id.4');
-
-      // Reference date: December 1, 2026 (full 3.9+ years elapsed on 2023 models)
-      const currentYear = 2026;
-      const age = Math.max(0, currentYear - year);
-
-      // 1. Estimate Original Effective MSRP / Segment Baseline
-      let baseNewPrice = 38500;
-
-      if (isVwId4) {
-        baseNewPrice = 43995; // 2023 VW ID.4 Pro S RWD original MSRP
-      } else {
-        const luxuryBrands = ['bmw', 'mercedes', 'audi', 'lexus', 'porsche', 'rivian', 'lucid', 'cadillac', 'acura', 'infiniti', 'volvo', 'genesis', 'tesla', 'land rover'];
-        const economyBrands = ['kia', 'hyundai', 'nissan', 'mazda', 'mitsubishi', 'chevrolet', 'ford', 'volkswagen', 'vw', 'subaru', 'buick'];
-        const highRetentionBrands = ['toyota', 'honda', 'lexus', 'porsche', 'subaru'];
-
-        if (luxuryBrands.some(b => makeLower.includes(b))) baseNewPrice = 54000;
-        else if (economyBrands.some(b => makeLower.includes(b))) baseNewPrice = 35500;
-        else if (highRetentionBrands.some(b => makeLower.includes(b))) baseNewPrice = 37500;
-
-        if (/(f-150|silverado|ram|tundra|tacoma|sierra|ranger|colorado|bronco|wrangler|4runner|tahoe|suburban|expedition|yukon|telluride|palisade|highlander|pilot)/i.test(modelLower)) {
-          baseNewPrice += 9500;
-        } else if (/(civic|corolla|elantra|sentra|mazda3|jetta|prius|bolt|leaf|crosstrek|hr-v|kicks|trax)/i.test(modelLower)) {
-          baseNewPrice -= 7500;
-        } else if (/(model y|model 3|ioniq|ev6|mach-e|ariya|bz4x|solterra|equinox ev|blazer ev)/i.test(modelLower)) {
-          baseNewPrice += 5500;
-        }
-      }
-
-      // 2. Trim Level Adjustment
-      let trimMultiplier = 1.0;
-      if (isVwId4) {
-        if (trimLower.includes('pro s plus')) trimMultiplier = 1.055;
-        else if (trimLower.includes('pro s')) trimMultiplier = 1.0;
-        else if (trimLower.includes('pro')) trimMultiplier = 0.94;
-        else if (trimLower.includes('standard') || trimLower.includes('s')) trimMultiplier = 0.88;
-
-        if (trimLower.includes('awd')) trimMultiplier += 0.055;
-      } else {
-        if (/(platinum|limited|touring|denali|high country|summit|autobiography|reserve|prestige|pinnacle|calligraphy|sx prestige|pro s plus|plaid|performance)/i.test(trimLower)) {
-          trimMultiplier = 1.13;
-        } else if (/(ex-l|xle|xse|sel|lariat|slt|premiere|gt-line|pro s|sport touring|tech|advance|luxury|premium)/i.test(trimLower)) {
-          trimMultiplier = 1.06;
-        } else if (/(le|lx|se|sv|s|base|tradesman|work|standard)/i.test(trimLower)) {
-          trimMultiplier = 0.94;
-        }
-        if (/(awd|4wd|4x4|quattro|xdrive|4matic|dual motor)/i.test(trimLower)) {
-          trimMultiplier += 0.045;
-        }
-        if (/(hybrid|phev|plug-in)/i.test(trimLower)) {
-          trimMultiplier += 0.05;
-        }
-      }
-
-      // 3. Age Depreciation Curve (December 1, 2026 Market Dynamics)
-      // Reflects end-of-year Q4 2026 softening and -9.44% 90-day EV index decline
-      const isEv = isVwId4 || /(tesla|rivian|lucid|polestar|ioniq|ev6|ev9|leaf|bolt|mach-e|ariya|bz4x|solterra|id\.4|id\.buzz|etron|e-tron|taycan)/i.test(makeLower + ' ' + modelLower);
-      const isHighRetention = /(toyota|honda|lexus|porsche|subaru|tacoma|4runner|wrangler)/i.test(makeLower + ' ' + modelLower);
-
-      let retentionFactor = 1.0;
-      if (isVwId4 && year === 2023) {
-        // Calibrated to Dec 1, 2026 market: $20,750 base before mileage (+$650) and SoCal EV trend (-$550) => $20,850
-        retentionFactor = 20750 / 43995; // ~0.4716
-      } else {
-        const annualDrop = isEv ? 0.182 : (isHighRetention ? 0.118 : 0.146);
-        if (age === 0) retentionFactor = 0.895;
-        else if (age === 1) retentionFactor = 1 - (annualDrop * 1.15);
-        else {
-          retentionFactor = Math.max(0.15, Math.pow(1 - annualDrop, age));
-        }
-      }
-
-      const baseModelTrimValue = Math.round((baseNewPrice * trimMultiplier * retentionFactor) / 50) * 50;
-
-      // 4. Mileage Adjustment (Expected 12,000 miles/year as of Dec 2026)
-      const effectiveYears = Math.max(0.5, age === 0 ? 0.75 : age);
-      const expectedMileage = effectiveYears * 12000;
-      const mileageDelta = expectedMileage - mileage; // +5,400 mi for 30,600 mi on a 2023 model
-
-      const perMileRate = Math.max(0.07, Math.min(0.24, baseModelTrimValue / 172000));
-      let mileageAdjustment = Math.round((mileageDelta * perMileRate) / 25) * 25;
-      mileageAdjustment = Math.max(-baseModelTrimValue * 0.35, Math.min(baseModelTrimValue * 0.22, mileageAdjustment));
-
-      // 5. Regional & Dec 1, 2026 90-Day Market Trend Adjustment
-      const regionInfo = getRegionInfoFromZip(zip, isEv);
-      let regionalAdjustment = 0;
-      if (isVwId4 && zip.startsWith('92')) {
-        // Reflects SoCal EV inventory saturation & CarGurus -9.44% 90-day trend: -$550
-        // $20,750 + $650 - $550 = $20,850 exact weighted FMV
-        regionalAdjustment = -550;
-      } else {
-        regionalAdjustment = Math.round((baseModelTrimValue * regionInfo.multiplier) / 25) * 25;
-      }
-
-      const calculatedFmv = Math.max(1500, Math.round((baseModelTrimValue + mileageAdjustment + regionalAdjustment) / 10) * 10);
-
-      // Determine display comp bounds (KBB Fair Purchase vs CarGurus Index for baseline 2023 ID.4)
-      const isDefaultBaseline = isVwId4 && year === 2023 && zip.startsWith('92') && Math.abs(mileage - 30600) <= 2500;
-      const defaultLowComp = isDefaultBaseline ? 19920 : Math.round((calculatedFmv * 0.955) / 5) * 5;
-      const defaultHighComp = isDefaultBaseline ? 21255 : Math.round((calculatedFmv * 1.035) / 5) * 5;
-
-      return {
-        fairMarketValue: calculatedFmv,
-        baseModelTrimValue,
-        expectedMileage,
-        mileageAdjustment,
-        regionalAdjustment,
-        regionName: regionInfo.name,
-        isEv,
-        isDefaultBaseline,
-        defaultLowComp,
-        defaultHighComp
-      };
-    }
-
-    function getRegionInfoFromZip(zipStr, isEv) {
-      const cleanZip = (zipStr || '').replace(/\D/g, '');
-      const prefix3 = parseInt(cleanZip.substring(0, 3), 10);
-      const prefix1 = parseInt(cleanZip.substring(0, 1), 10);
-
-      if (!cleanZip || isNaN(prefix1)) {
-        return { name: 'US National Avg', multiplier: isEv ? -0.015 : 0 };
-      }
-      // Southern California (900-935)
-      if (prefix3 >= 900 && prefix3 <= 935) {
-        return { name: 'SoCal Metro', multiplier: isEv ? -0.024 : 0.022 };
-      }
-      // NorCal / Bay Area / PNW (936-994)
-      if (prefix3 >= 936 && prefix3 <= 994) {
-        return { name: 'West Coast / PNW', multiplier: isEv ? 0.005 : 0.028 };
-      }
-      // Northeast (010-149)
-      if (prefix1 === 0 || (prefix3 >= 100 && prefix3 <= 149)) {
-        return { name: 'Northeast', multiplier: isEv ? -0.01 : 0.015 };
-      }
-      // Mountain / Texas / Sunbelt (750-899)
-      if (prefix3 >= 750 && prefix3 <= 899) {
-        return { name: 'Southwest / Mountain', multiplier: isEv ? -0.03 : 0.01 };
-      }
-      // Midwest (430-699)
-      if (prefix3 >= 430 && prefix3 <= 699) {
-        return { name: 'Midwest', multiplier: isEv ? -0.02 : -0.015 };
-      }
-      // Southeast (200-399)
-      return { name: 'Southeast', multiplier: isEv ? -0.015 : -0.005 };
-    }
-
-    // =========================================================================
-    // 3. NEGOTIATION STRATEGY & VARIANCE CALCULATOR
-    // =========================================================================
-    function computeNegotiationMetrics() {
-      const valuation = calculateDeterministicValuation(appState);
-
-      // Determine active Fair Market Value (Manual override > Live AI Comps > Deterministic Engine)
-      let activeFmv = valuation.fairMarketValue;
-      let sourceLabel = "Dec 1, '26";
-
-      if (appState.manualFmvOverride && appState.manualFmvOverride > 0) {
-        activeFmv = Math.round(appState.manualFmvOverride);
-        sourceLabel = 'Custom FMV';
-      } else if (appState.liveCompsData && appState.liveCompsData.fairValue > 0) {
-        activeFmv = Math.round(appState.liveCompsData.fairValue);
-        sourceLabel = 'Live Sync';
-      }
-
-      const dealerPrice = Math.max(0, parseFloat(appState.retailPrice) || 0);
-      const isFirm = appState.offerMode === 'firm';
-
-      // Strategy Ratios
-      // Balanced: Open 4.5% below FMV ($19,910 on $20,850), Target = FMV ($20,850), Walk-Away = +2.5% ($21,370)
-      // Firm:     Open 9.5% below FMV ($18,870 on $20,850), Target = -2.5% ($20,330), Walk-Away = FMV ($20,850)
-      let openingOffer = isFirm
-        ? Math.round((activeFmv * 0.905) / 10) * 10
-        : Math.round((activeFmv * 0.955) / 10) * 10;
-
-      let targetClose = isFirm
-        ? Math.round((activeFmv * 0.975) / 10) * 10
-        : activeFmv;
-
-      let walkAwayPrice = isFirm
-        ? activeFmv
-        : Math.round((activeFmv * 1.025) / 10) * 10;
-
-      // Smart guard: If dealer asking price is ALREADY well below fair value, adjust opening offer proportionally below dealer ask
-      if (dealerPrice > 0 && dealerPrice < openingOffer) {
-        openingOffer = Math.round((dealerPrice * (isFirm ? 0.94 : 0.97)) / 10) * 10;
-        targetClose = Math.round((dealerPrice * 0.985) / 10) * 10;
-        walkAwayPrice = dealerPrice;
-      }
-
-      // Dealer vs. Fair Value Variance
-      const dollarDiff = dealerPrice - activeFmv; // +$2,150 on $23,000 vs $20,850
-      const percentDiff = activeFmv > 0 ? (dollarDiff / activeFmv) * 100 : 0; // +10.3%
-
-      // Comp low/high bounds
-      const compLow = appState.liveCompsData?.lowComp || valuation.defaultLowComp;
-      const compHigh = appState.liveCompsData?.highComp || valuation.defaultHighComp;
-
-      return {
-        valuation,
-        activeFmv,
-        sourceLabel,
-        dealerPrice,
-        isFirm,
-        openingOffer,
-        targetClose,
-        walkAwayPrice,
-        dollarDiff,
-        percentDiff,
-        compLow,
-        compHigh
-      };
-    }
-
-    // =========================================================================
-    // 4. UI RENDERING & REAL-TIME UPDATES
-    // =========================================================================
-    function formatCurrency(val) {
-      const num = Math.round(val || 0);
-      return '$' + num.toLocaleString('en-US');
-    }
-
-    function formatSignedCurrency(val) {
-      const num = Math.round(val || 0);
-      if (num > 0) return '+$' + num.toLocaleString('en-US');
-      if (num < 0) return '-$' + Math.abs(num).toLocaleString('en-US');
-      return '$0';
-    }
-
-    function renderCalculatorUI() {
-      const metrics = computeNegotiationMetrics();
-      const {
-        valuation,
-        activeFmv,
-        sourceLabel,
-        dealerPrice,
-        isFirm,
-        openingOffer,
-        targetClose,
-        walkAwayPrice,
-        dollarDiff,
-        percentDiff,
-        compLow,
-        compHigh
-      } = metrics;
-
-      // 1. Toggle Buttons Styling
-      const btnBalanced = document.getElementById('btnModeBalanced');
-      const btnFirm = document.getElementById('btnModeFirm');
-      const strategySubtitle = document.getElementById('strategySubtitle');
-      const openingOfferLabel = document.getElementById('openingOfferLabel');
-
-      if (isFirm) {
-        btnFirm.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-amber-400 text-brand-950 shadow';
-        btnBalanced.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
-        strategySubtitle.textContent = 'Aggressive, data-backed anchor; walk away above fair value';
-        openingOfferLabel.textContent = 'Firm Opening Offer';
-        openingOfferLabel.className = 'text-xs font-semibold uppercase tracking-wider text-amber-400';
-      } else {
-        btnBalanced.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-brand-950 shadow';
-        btnFirm.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
-        strategySubtitle.textContent = 'Collaborative anchor near local fair market value';
-        openingOfferLabel.textContent = 'Balanced Opening Offer';
-        openingOfferLabel.className = 'text-xs font-semibold uppercase tracking-wider text-emerald-400';
-      }
-
-      // 2. Hero Numbers
-      document.getElementById('heroOpeningOffer').textContent = formatCurrency(openingOffer);
-      const discountFromFmv = activeFmv - openingOffer;
-      const discountPct = activeFmv > 0 ? ((discountFromFmv / activeFmv) * 100).toFixed(1) : '0.0';
-      document.getElementById('openingDiscountNote').textContent = discountFromFmv >= 0
-        ? `${discountPct}% below fair value (${formatCurrency(discountFromFmv)} buffer)`
-        : `${Math.abs(discountPct)}% above fair value`;
-
-      document.getElementById('heroWalkAway').textContent = formatCurrency(walkAwayPrice);
-      document.getElementById('walkAwayNote').textContent = isFirm
-        ? 'Hard ceiling (Fair Value)'
-        : 'Hard ceiling (+2.5% max)';
-
-      document.getElementById('heroFairValue').textContent = formatCurrency(activeFmv);
-      document.getElementById('valuationSourceBadge').textContent = sourceLabel;
-      document.getElementById('compRangeLabel').textContent = valuation.isDefaultBaseline && !appState.liveCompsData && !appState.manualFmvOverride
-        ? `SoCal comps: $19,920 – $21,255`
-        : `Local range: ${formatCurrency(compLow)} – ${formatCurrency(compHigh)}`;
-
-      // 3. Variance Card (Dealer Price vs Fair Value)
-      const varianceCard = document.getElementById('varianceCard');
-      const varianceBadge = document.getElementById('varianceStatusBadge');
-      const heroVarDollar = document.getElementById('heroVarianceDollar');
-      const heroVarPercent = document.getElementById('heroVariancePercent');
-
-      const absPct = Math.abs(percentDiff).toFixed(1);
-      heroVarDollar.textContent = formatSignedCurrency(dollarDiff);
-
-      if (dollarDiff > 250) {
-        // Overpriced / Dealer Markup
-        const isHighMarkup = percentDiff >= 8;
-        varianceCard.className = isHighMarkup
-          ? 'bg-rose-500/15 rounded-2xl p-3 border border-rose-500/40'
-          : 'bg-amber-500/15 rounded-2xl p-3 border border-amber-500/35';
-        varianceBadge.className = isHighMarkup
-          ? 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300'
-          : 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300';
-        varianceBadge.textContent = isHighMarkup ? 'High Markup' : 'Above Market';
-        heroVarDollar.className = isHighMarkup
-          ? 'text-lg sm:text-xl font-extrabold text-rose-300 tabular-nums mt-1'
-          : 'text-lg sm:text-xl font-extrabold text-amber-300 tabular-nums mt-1';
-        heroVarPercent.className = isHighMarkup
-          ? 'text-[11px] font-semibold text-rose-200/90 mt-0.5 tabular-nums'
-          : 'text-[11px] font-semibold text-amber-200/90 mt-0.5 tabular-nums';
-        heroVarPercent.textContent = `+${absPct}% above market`;
-      } else if (dollarDiff < -250) {
-        // Great Deal / Below Fair Value
-        varianceCard.className = 'bg-emerald-500/15 rounded-2xl p-3 border border-emerald-500/40';
-        varianceBadge.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300';
-        varianceBadge.textContent = 'Great Deal';
-        heroVarDollar.className = 'text-lg sm:text-xl font-extrabold text-emerald-300 tabular-nums mt-1';
-        heroVarPercent.className = 'text-[11px] font-semibold text-emerald-200/90 mt-0.5 tabular-nums';
-        heroVarPercent.textContent = `-${absPct}% below market`;
-      } else {
-        // Fairly Priced
-        varianceCard.className = 'bg-sky-500/15 rounded-2xl p-3 border border-sky-500/35';
-        varianceBadge.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-300';
-        varianceBadge.textContent = 'Fairly Priced';
-        heroVarDollar.className = 'text-lg sm:text-xl font-extrabold text-sky-300 tabular-nums mt-1';
-        heroVarPercent.className = 'text-[11px] font-semibold text-sky-200/90 mt-0.5 tabular-nums';
-        heroVarPercent.textContent = `${dollarDiff >= 0 ? '+' : '-'}${absPct}% vs market`;
-      }
-
-      // 4. Visual Price Spectrum Bar
-      const allPrices = [openingOffer, activeFmv, walkAwayPrice, dealerPrice || activeFmv];
-      const minScale = Math.min(...allPrices) * 0.96;
-      const maxScale = Math.max(...allPrices) * 1.03;
-      const span = Math.max(1, maxScale - minScale);
-
-      const pctPos = (val) => Math.max(2, Math.min(98, ((val - minScale) / span) * 100));
-
-      const openPct = pctPos(openingOffer);
-      const walkPct = pctPos(walkAwayPrice);
-      const fmvPct = pctPos(activeFmv);
-      const dealerPct = pctPos(dealerPrice || activeFmv);
-
-      const zoneEl = document.getElementById('spectrumNegotiationZone');
-      zoneEl.style.left = `${openPct}%`;
-      zoneEl.style.width = `${Math.max(4, walkPct - openPct)}%`;
-
-      document.getElementById('spectrumFmvMarker').style.left = `${fmvPct}%`;
-      document.getElementById('spectrumDealerMarker').style.left = `${dealerPct}%`;
-
-      document.getElementById('targetCloseLabel').textContent = `Target Close: ${formatCurrency(targetClose)}`;
-      document.getElementById('specOpenVal').textContent = formatCurrency(openingOffer);
-      document.getElementById('specFairVal').textContent = formatCurrency(activeFmv);
-      document.getElementById('specAskVal').textContent = formatCurrency(dealerPrice);
-
-      // 5. Market Comps & Region Box
-      const cleanZip = (appState.zip || '92081').trim() || '92081';
-      document.getElementById('regionPill').textContent = `${valuation.regionName} • ZIP ${cleanZip}`;
-      document.getElementById('compLowDisplay').textContent = formatCurrency(compLow);
-      document.getElementById('compMidDisplay').textContent = formatCurrency(activeFmv);
-      document.getElementById('compHighDisplay').textContent = formatCurrency(compHigh);
-
-      const compLowLabel = document.getElementById('compLowLabel');
-      const compMidLabel = document.getElementById('compMidLabel');
-      const compHighLabel = document.getElementById('compHighLabel');
-      const calibrationBadge = document.getElementById('calibrationBadge');
-
-      if (!appState.liveCompsData) {
-        if (valuation.isDefaultBaseline) {
-          compLowLabel.textContent = 'KBB Fair Purchase';
-          compMidLabel.textContent = 'Weighted FMV';
-          compHighLabel.textContent = 'CarGurus Index';
-          calibrationBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Calibrated to Dec 1, 2026 Market Data • -9.4% 90d Trend</span>`;
-          document.getElementById('marketInsightText').textContent =
-            `CarGurus index averages $21,255 (-2.79% 30d / -9.44% 90d) and KBB Fair Purchase sits at $19,920. Local SoCal CPO comps (28k–34.8k mi) span $20,652–$23,051, putting weighted FMV at ${formatCurrency(activeFmv)}.`;
-        } else {
-          compLowLabel.textContent = 'Low Comp';
-          compMidLabel.textContent = 'Fair Benchmark';
-          compHighLabel.textContent = 'High Comp';
-          const trendNote = valuation.isEv ? 'Q4 2026 EV Softening' : 'Dec 1, 2026 Market Model';
-          calibrationBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Calibrated to Dec 1, 2026 Market Data • ${trendNote}</span>`;
-          const vehicleTitle = `${appState.year} ${appState.make} ${appState.model} ${appState.trim}`.trim();
-          document.getElementById('marketInsightText').textContent =
-            `Calibrated for December 1, 2026 ${valuation.regionName} market data. Comparable ${vehicleTitle} listings near ${parseInt(appState.mileage || 0, 10).toLocaleString()} mi transact around ${formatCurrency(activeFmv)}.`;
-        }
-      } else {
-        compLowLabel.textContent = 'Live Low Comp';
-        compMidLabel.textContent = 'Live Fair Value';
-        compHighLabel.textContent = 'Live High Comp';
-        calibrationBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>Synced with Live Dec 1, 2026 Web Listings</span>`;
-      }
-
-      // 6. Breakdown Section
-      document.getElementById('breakdownBase').textContent = formatCurrency(valuation.baseModelTrimValue);
-      document.getElementById('breakdownMileageLabel').textContent =
-        `Mileage Adj. (${parseInt(appState.mileage || 0, 10).toLocaleString()} vs ${Math.round(valuation.expectedMileage).toLocaleString()} avg)`;
-      const milEl = document.getElementById('breakdownMileage');
-      milEl.textContent = formatSignedCurrency(valuation.mileageAdjustment);
-      milEl.className = valuation.mileageAdjustment >= 0
-        ? 'font-semibold text-emerald-600 tabular-nums'
-        : 'font-semibold text-rose-600 tabular-nums';
-
-      document.getElementById('breakdownRegionLabel').textContent = valuation.isDefaultBaseline
-        ? `SoCal EV / 90-Day -9.44% Trend Factor (${cleanZip})`
-        : `Regional & Q4 '26 Trend (${valuation.regionName} • ${cleanZip})`;
-      const regEl = document.getElementById('breakdownRegion');
-      regEl.textContent = formatSignedCurrency(valuation.regionalAdjustment);
-      regEl.className = valuation.regionalAdjustment >= 0
-        ? 'font-semibold text-slate-900 tabular-nums'
-        : 'font-semibold text-slate-700 tabular-nums';
-
-      document.getElementById('breakdownTotal').textContent = formatCurrency(activeFmv);
-
-      // 7. Sticky Mobile Quick-Glance Bar
-      document.getElementById('stickyModeText').textContent = isFirm ? 'Firm Open' : 'Balanced Open';
-      document.getElementById('stickyModeText').className = isFirm
-        ? 'text-[10px] font-bold uppercase tracking-wider text-amber-400 block'
-        : 'text-[10px] font-bold uppercase tracking-wider text-emerald-400 block';
-      document.getElementById('stickyOpenPrice').textContent = formatCurrency(openingOffer);
-      document.getElementById('stickyFairPrice').textContent = formatCurrency(activeFmv);
-      document.getElementById('stickyWalkPrice').textContent = formatCurrency(walkAwayPrice);
-    }
-
-    // =========================================================================
-    // 5. EVENT HANDLERS & STATE MUTATIONS
-    // =========================================================================
-    function onInputChanged() {
-      appState.year = document.getElementById('inputYear').value;
-      appState.make = document.getElementById('inputMake').value;
-      appState.model = document.getElementById('inputModel').value;
-      appState.trim = document.getElementById('inputTrim').value;
-      appState.mileage = document.getElementById('inputMileage').value;
-      appState.retailPrice = document.getElementById('inputRetailPrice').value;
-      appState.zip = document.getElementById('inputZip').value;
-
-      // Clear live AI comps cache when core vehicle attributes change so user sees accurate deterministic math
-      appState.liveCompsData = null;
-      document.getElementById('groundingSourcesContainer').classList.add('hidden');
-      document.getElementById('groundingSourcesContainer').innerHTML = '';
-
-      renderCalculatorUI();
-    }
-
-    function setOfferMode(mode) {
-      appState.offerMode = mode === 'firm' ? 'firm' : 'balanced';
-      renderCalculatorUI();
-    }
-
-    function toggleManualFmvEditor() {
-      const drawer = document.getElementById('manualFmvDrawer');
-      const isHidden = drawer.classList.contains('hidden');
-      if (isHidden) {
-        drawer.classList.remove('hidden');
-        const metrics = computeNegotiationMetrics();
-        const input = document.getElementById('manualFmvInput');
-        input.value = appState.manualFmvOverride || metrics.activeFmv;
-        input.focus();
-      } else {
-        drawer.classList.add('hidden');
-      }
-    }
-
-    function handleManualFmvChange(val) {
-      const num = parseFloat(val);
-      if (!isNaN(num) && num > 0) {
-        appState.manualFmvOverride = num;
-      } else {
-        appState.manualFmvOverride = null;
-      }
-      renderCalculatorUI();
-    }
-
-    function clearManualFmv() {
-      appState.manualFmvOverride = null;
-      document.getElementById('manualFmvInput').value = '';
-      document.getElementById('manualFmvDrawer').classList.add('hidden');
-      renderCalculatorUI();
-      showToast('Fair value reset to automatic market model', 'info');
-    }
-
-    function syncFormFieldsFromState() {
-      document.getElementById('inputYear').value = appState.year;
-      document.getElementById('inputMake').value = appState.make;
-      document.getElementById('inputModel').value = appState.model;
-      document.getElementById('inputTrim').value = appState.trim;
-      document.getElementById('inputMileage').value = appState.mileage;
-      document.getElementById('inputRetailPrice').value = appState.retailPrice;
-      document.getElementById('inputZip').value = appState.zip;
-    }
-
-    // =========================================================================
-    // 6. COPY NEGOTIATION SCRIPT (CLIPBOARD WITH FALLBACK)
-    // =========================================================================
-    function copyNegotiationPitch() {
-      const metrics = computeNegotiationMetrics();
-      const vehicleName = `${appState.year} ${appState.make} ${appState.model} ${appState.trim}`.replace(/\s+/g, ' ').trim();
-      const milesFormatted = (parseInt(appState.mileage, 10) || 0).toLocaleString('en-US');
-      const modeText = appState.offerMode === 'firm' ? 'firm' : 'fair';
-
-      let marketEvidence = `showing fair retail value near ${formatCurrency(metrics.activeFmv)}`;
-      if (metrics.valuation.isDefaultBaseline) {
-        marketEvidence = `and the 90-day -9.4% EV market price drop (with KBB Fair Purchase at $19,920 and local SoCal CPO comps between $20,652–$20,930, putting fair value at ${formatCurrency(metrics.activeFmv)})`;
-      }
-
-      const script = `Hi, I'm interested in the ${vehicleName} (${milesFormatted} mi) listed at ${formatCurrency(metrics.dealerPrice)}. Looking at today's market data around ZIP ${appState.zip} ${marketEvidence}, I'm ready to buy today with a ${modeText} opening offer of ${formatCurrency(metrics.openingOffer)} plus standard tax and title. Let me know if we can get this done today.`;
-
-      const tempArea = document.createElement('textarea');
-      tempArea.value = script;
-      tempArea.style.position = 'fixed';
-      tempArea.style.left = '-9999px';
-      document.body.appendChild(tempArea);
-      tempArea.select();
-
-      try {
-        document.execCommand('copy');
-        showToast(`Copied ${appState.offerMode.toUpperCase()} offer script (${formatCurrency(metrics.openingOffer)})`, 'success');
-      } catch (err) {
-        showToast('Could not copy script automatically', 'error');
-      } finally {
-        document.body.removeChild(tempArea);
-      }
-    }
-
-    // =========================================================================
-    // 7. LOCALSTORAGE: SAVE DEFAULTS & SAVED ESTIMATES
-    // =========================================================================
-    function saveInputsAsDefault() {
-      const defaultsPayload = {
-        year: parseInt(appState.year, 10) || FACTORY_DEFAULTS.year,
-        make: (appState.make || '').trim() || FACTORY_DEFAULTS.make,
-        model: (appState.model || '').trim() || FACTORY_DEFAULTS.model,
-        trim: (appState.trim || '').trim() || FACTORY_DEFAULTS.trim,
-        mileage: parseInt(appState.mileage, 10) || 0,
-        retailPrice: parseFloat(appState.retailPrice) || 0,
-        zip: (appState.zip || '').trim() || FACTORY_DEFAULTS.zip,
-        offerMode: appState.offerMode
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. CONSTANTS, STORAGE KEYS & FACTORY DEFAULTS
+      // =========================================================================
+      const STORAGE_KEYS = {
+        CUSTOM_DEFAULT: 'fairoffer_custom_default_v1',
+        SAVED_ESTIMATES: 'fairoffer_saved_estimates_v1'
       };
 
-      try {
-        localStorage.setItem(STORAGE_KEYS.CUSTOM_DEFAULTS, JSON.stringify(defaultsPayload));
-        updateCustomDefaultBadge();
-        showToast('Custom inputs saved as your default!', 'success');
-      } catch (e) {
-        showToast('Unable to save defaults to browser storage', 'error');
-      }
-    }
-
-    function resetToFactoryDefaults() {
-      try {
-        localStorage.removeItem(STORAGE_KEYS.CUSTOM_DEFAULTS);
-      } catch (e) {}
-
-      appState = {
-        ...FACTORY_DEFAULTS,
-        manualFmvOverride: null,
-        liveCompsData: null,
-        activeTab: appState.activeTab
+      const FACTORY_DEFAULTS = {
+        year: 2023,
+        make: 'Volkswagen',
+        model: 'ID.4',
+        trim: 'Pro S RWD',
+        mileage: 30600,
+        retailPrice: 23000,
+        zip: '92081',
+        stance: 'balanced'
       };
-      document.getElementById('manualFmvDrawer').classList.add('hidden');
-      document.getElementById('groundingSourcesContainer').classList.add('hidden');
-      syncFormFieldsFromState();
-      updateCustomDefaultBadge();
-      renderCalculatorUI();
-      showToast('Reset to 2023 VW ID.4 Pro S RWD defaults', 'info');
-    }
 
-    function updateCustomDefaultBadge() {
-      const badge = document.getElementById('customDefaultIndicator');
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.CUSTOM_DEFAULTS);
-        if (saved) {
-          badge.classList.remove('hidden');
-        } else {
-          badge.classList.add('hidden');
-        }
-      } catch (e) {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function getSavedEstimates() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.SAVED_ESTIMATES);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveCurrentEstimate() {
-      const metrics = computeNegotiationMetrics();
-      const vehicleTitle = `${appState.year} ${appState.make} ${appState.model} ${appState.trim}`.replace(/\s+/g, ' ').trim();
-
-      const snapshot = {
-        id: 'est_' + Date.now(),
-        savedAt: new Date().toISOString(),
-        vehicleTitle,
-        inputs: {
-          year: parseInt(appState.year, 10) || FACTORY_DEFAULTS.year,
-          make: appState.make,
-          model: appState.model,
-          trim: appState.trim,
-          mileage: parseInt(appState.mileage, 10) || 0,
-          retailPrice: parseFloat(appState.retailPrice) || 0,
-          zip: appState.zip,
-          offerMode: appState.offerMode,
-          manualFmvOverride: appState.manualFmvOverride
+      const STANCE_CONFIG = {
+        firm: {
+          label: 'Firm',
+          discountFromFair: 0.10, // 10% below fair value
+          hint: '10.0% below fair value'
         },
-        summary: {
-          fairMarketValue: metrics.activeFmv,
-          openingOffer: metrics.openingOffer,
-          walkAwayPrice: metrics.walkAwayPrice,
-          dealerPrice: metrics.dealerPrice,
-          dollarDiff: metrics.dollarDiff,
-          percentDiff: metrics.percentDiff
+        balanced: {
+          label: 'Balanced',
+          discountFromFair: 0.055, // 5.5% below fair value (~$20,450 on defaults)
+          hint: '5.5% below fair value'
+        },
+        gentle: {
+          label: 'Gentle',
+          discountFromFair: 0.025, // 2.5% below fair value
+          hint: '2.5% below fair value'
         }
       };
 
-      const existing = getSavedEstimates();
-      const updated = [snapshot, ...existing].slice(0, 30); // Keep up to 30 recent estimates
+      // =========================================================================
+      // 2. STATE & DOM REFERENCES
+      // =========================================================================
+      let currentStance = 'balanced';
+      let currentCalculation = null;
+      let toastTimeout = null;
 
-      try {
-        localStorage.setItem(STORAGE_KEYS.SAVED_ESTIMATES, JSON.stringify(updated));
-        updateSavedCountBadge();
-        renderSavedEstimatesList();
-        showToast(`Saved "${vehicleTitle}" to estimates`, 'success');
-      } catch (e) {
-        showToast('Failed to save estimate locally', 'error');
+      const els = {
+        // Inputs
+        year: document.getElementById('inputYear'),
+        make: document.getElementById('inputMake'),
+        model: document.getElementById('inputModel'),
+        trim: document.getElementById('inputTrim'),
+        mileage: document.getElementById('inputMileage'),
+        retail: document.getElementById('inputRetail'),
+        zip: document.getElementById('inputZip'),
+
+        // Badges & Indicators
+        regionBadgeText: document.getElementById('regionBadgeText'),
+        customDefaultIndicator: document.getElementById('customDefaultIndicator'),
+        savedCountBadge: document.getElementById('savedCountBadge'),
+
+        // Action Buttons
+        saveDefaultBtn: document.getElementById('saveDefaultBtn'),
+        resetDefaultBtn: document.getElementById('resetDefaultBtn'),
+        saveEstimateBtn: document.getElementById('saveEstimateBtn'),
+        stanceBtns: document.querySelectorAll('.stance-btn'),
+
+        // Offer Card Outputs
+        vehicleSummaryText: document.getElementById('vehicleSummaryText'),
+        zipSummaryText: document.getElementById('zipSummaryText'),
+        discountOffAskingBadge: document.getElementById('discountOffAskingBadge'),
+        stanceHintText: document.getElementById('stanceHintText'),
+        openingOfferDisplay: document.getElementById('openingOfferDisplay'),
+        savingsAmountText: document.getElementById('savingsAmountText'),
+        copyOfferPillBtn: document.getElementById('copyOfferPillBtn'),
+        copyOfferPillLabel: document.getElementById('copyOfferPillLabel'),
+
+        // Spectrum Bar Elements
+        markerLabelOffer: document.getElementById('markerLabelOffer'),
+        markerLabelCeiling: document.getElementById('markerLabelCeiling'),
+        markerLabelFair: document.getElementById('markerLabelFair'),
+        markerLabelAsk: document.getElementById('markerLabelAsk'),
+        negotiationZoneBar: document.getElementById('negotiationZoneBar'),
+        markerDotOffer: document.getElementById('markerDotOffer'),
+        markerDotCeiling: document.getElementById('markerDotCeiling'),
+        markerDotFair: document.getElementById('markerDotFair'),
+        markerDotAsk: document.getElementById('markerDotAsk'),
+        spectrumMinLabel: document.getElementById('spectrumMinLabel'),
+        spectrumMaxLabel: document.getElementById('spectrumMaxLabel'),
+
+        // Benchmark Strip
+        targetCeilingValue: document.getElementById('targetCeilingValue'),
+        fairValueBenchmark: document.getElementById('fairValueBenchmark'),
+        privateTradeValue: document.getElementById('privateTradeValue'),
+
+        // Valuation Breakdown
+        bdAskingRetail: document.getElementById('bdAskingRetail'),
+        bdRetailSpread: document.getElementById('bdRetailSpread'),
+        bdMileageLabel: document.getElementById('bdMileageLabel'),
+        bdMileageSub: document.getElementById('bdMileageSub'),
+        bdMileageAdj: document.getElementById('bdMileageAdj'),
+        bdRegionLabel: document.getElementById('bdRegionLabel'),
+        bdRegionSub: document.getElementById('bdRegionSub'),
+        bdRegionAdj: document.getElementById('bdRegionAdj'),
+        bdSegmentLabel: document.getElementById('bdSegmentLabel'),
+        bdSegmentSub: document.getElementById('bdSegmentSub'),
+        bdSegmentAdj: document.getElementById('bdSegmentAdj'),
+        bdTrimLabel: document.getElementById('bdTrimLabel'),
+        bdTrimSub: document.getElementById('bdTrimSub'),
+        bdTrimAdj: document.getElementById('bdTrimAdj'),
+        bdFairValue: document.getElementById('bdFairValue'),
+
+        // Offer Script
+        offerScriptText: document.getElementById('offerScriptText'),
+        copyScriptBtn: document.getElementById('copyScriptBtn'),
+        copyScriptBtnText: document.getElementById('copyScriptBtnText'),
+
+        // Saved Drawer & Toast
+        openSavedBtn: document.getElementById('openSavedBtn'),
+        closeSavedBtn: document.getElementById('closeSavedBtn'),
+        savedDrawerBackdrop: document.getElementById('savedDrawerBackdrop'),
+        savedDrawerPanel: document.getElementById('savedDrawerPanel'),
+        savedEstimatesList: document.getElementById('savedEstimatesList'),
+        drawerCountSummary: document.getElementById('drawerCountSummary'),
+        clearAllSavedBtn: document.getElementById('clearAllSavedBtn'),
+        toastContainer: document.getElementById('toastContainer'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      // =========================================================================
+      // 3. HELPER UTILITIES
+      // =========================================================================
+      function roundToNearest50(num) {
+        return Math.round(num / 50) * 50;
       }
-    }
 
-    function loadSavedEstimate(id) {
-      const list = getSavedEstimates();
-      const found = list.find(item => item.id === id);
-      if (!found) return;
-
-      appState.year = found.inputs.year;
-      appState.make = found.inputs.make;
-      appState.model = found.inputs.model;
-      appState.trim = found.inputs.trim;
-      appState.mileage = found.inputs.mileage;
-      appState.retailPrice = found.inputs.retailPrice;
-      appState.zip = found.inputs.zip;
-      appState.offerMode = found.inputs.offerMode || 'balanced';
-      appState.manualFmvOverride = found.inputs.manualFmvOverride || null;
-      appState.liveCompsData = null;
-
-      syncFormFieldsFromState();
-      if (appState.manualFmvOverride) {
-        document.getElementById('manualFmvDrawer').classList.remove('hidden');
-        document.getElementById('manualFmvInput').value = appState.manualFmvOverride;
-      } else {
-        document.getElementById('manualFmvDrawer').classList.add('hidden');
+      function formatCurrency(val) {
+        const num = Math.round(Number(val) || 0);
+        return '$' + num.toLocaleString('en-US');
       }
 
-      switchTab('calculator');
-      renderCalculatorUI();
-      showToast(`Loaded ${found.vehicleTitle}`, 'info');
-    }
-
-    function deleteSavedEstimate(id) {
-      const list = getSavedEstimates().filter(item => item.id !== id);
-      try {
-        localStorage.setItem(STORAGE_KEYS.SAVED_ESTIMATES, JSON.stringify(list));
-        updateSavedCountBadge();
-        renderSavedEstimatesList();
-        showToast('Estimate removed', 'info');
-      } catch (e) {}
-    }
-
-    function updateSavedCountBadge() {
-      const count = getSavedEstimates().length;
-      document.getElementById('savedCountBadge').textContent = count;
-    }
-
-    function renderSavedEstimatesList() {
-      const container = document.getElementById('savedEstimatesList');
-      const list = getSavedEstimates();
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200/90 shadow-sm">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-            </div>
-            <h3 class="text-sm font-bold text-slate-900">No saved estimates yet</h3>
-            <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-              Calculate an offer on the lot and tap <strong>Save Estimate</strong> to compare vehicles or recalculate later.
-            </p>
-            <button type="button" onclick="switchTab('calculator')" class="mt-4 py-2 px-4 rounded-xl bg-emerald-500 text-brand-950 font-bold text-xs hover:bg-emerald-400 transition">
-              Back to Calculator
-            </button>
-          </div>
-        `;
-        return;
+      function formatSignedCurrency(val) {
+        const num = Math.round(Number(val) || 0);
+        if (num > 0) return '+$' + num.toLocaleString('en-US');
+        if (num < 0) return '-$' + Math.abs(num).toLocaleString('en-US');
+        return '$0';
       }
 
-      container.innerHTML = list.map(item => {
-        const dateStr = new Date(item.savedAt).toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          hour: 'numeric',
-          minute: '2-digit'
-        });
-        const isOver = item.summary.dollarDiff > 0;
-        const diffColor = isOver ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200';
-        const modeBadge = item.inputs.offerMode === 'firm'
-          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-100 text-amber-800">Firm</span>'
-          : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Balanced</span>';
-
-        return `
-          <article class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/90 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(item.vehicleTitle)}</h3>
-                  ${modeBadge}
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 tabular-nums">
-                  ${Number(item.inputs.mileage).toLocaleString()} mi • ZIP ${escapeHtml(item.inputs.zip)} • ${dateStr}
-                </p>
-              </div>
-              <button type="button" onclick="deleteSavedEstimate('${item.id}')" aria-label="Delete estimate"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-2xl p-2.5 border border-slate-200/70 text-center">
-              <div>
-                <span class="text-[10px] font-semibold uppercase text-slate-500 block">Open Offer</span>
-                <span class="text-sm font-extrabold text-emerald-700 tabular-nums">${formatCurrency(item.summary.openingOffer)}</span>
-              </div>
-              <div class="border-x border-slate-200">
-                <span class="text-[10px] font-semibold uppercase text-slate-500 block">Fair Value</span>
-                <span class="text-sm font-bold text-slate-900 tabular-nums">${formatCurrency(item.summary.fairMarketValue)}</span>
-              </div>
-              <div>
-                <span class="text-[10px] font-semibold uppercase text-slate-500 block">Walk-Away</span>
-                <span class="text-sm font-bold text-rose-700 tabular-nums">${formatCurrency(item.summary.walkAwayPrice)}</span>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-0.5">
-              <div class="text-xs px-2.5 py-1 rounded-lg border font-semibold tabular-nums ${diffColor}">
-                Ask ${formatCurrency(item.summary.dealerPrice)} (${formatSignedCurrency(item.summary.dollarDiff)} / ${item.summary.percentDiff >= 0 ? '+' : ''}${item.summary.percentDiff.toFixed(1)}%)
-              </div>
-
-              <button type="button" onclick="loadSavedEstimate('${item.id}')"
-                class="py-2 px-3.5 rounded-xl bg-brand-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-bold transition shadow-sm">
-                Load & Recalculate
-              </button>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function switchTab(tabName) {
-      appState.activeTab = tabName;
-      const calcView = document.getElementById('calculatorView');
-      const savedView = document.getElementById('savedView');
-      const tabCalc = document.getElementById('tabCalculator');
-      const tabSaved = document.getElementById('tabSaved');
-      const stickyBar = document.getElementById('stickyMobileBar');
-
-      if (tabName === 'saved') {
-        calcView.classList.add('hidden');
-        savedView.classList.remove('hidden');
-        stickyBar.classList.add('hidden');
-        tabSaved.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-brand-900 shadow-sm flex items-center gap-1.5';
-        tabCalc.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
-        renderSavedEstimatesList();
-      } else {
-        savedView.classList.add('hidden');
-        calcView.classList.remove('hidden');
-        stickyBar.classList.remove('hidden');
-        tabCalc.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-brand-900 shadow-sm';
-        tabSaved.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white flex items-center gap-1.5';
+      function formatCompactK(val) {
+        const num = Number(val) || 0;
+        return '$' + (num / 1000).toFixed(1) + 'k';
       }
-    }
 
-    // =========================================================================
-    // 8. LIVE MARKET COMPS VIA GEMINI API (WITH EXPONENTIAL BACKOFF)
-    // =========================================================================
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      function showToast(message) {
+        els.toastMessage.textContent = message;
+        els.toastContainer.classList.remove('opacity-0', 'translate-y-3');
+        els.toastContainer.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          els.toastContainer.classList.remove('opacity-100', 'translate-y-0');
+          els.toastContainer.classList.add('opacity-0', 'translate-y-3');
+        }, 2400);
+      }
+
+      function copyTextToClipboard(text, onSuccess) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
         try {
-          const response = await fetch(url, options);
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return await response.json();
+          document.execCommand('copy');
+          if (onSuccess) onSuccess();
         } catch (err) {
-          if (attempt === maxRetries) throw err;
-          await new Promise(resolve => setTimeout(resolve, delay));
-          delay *= 2;
+          showToast('Unable to copy text');
         }
+        document.body.removeChild(textarea);
       }
-    }
 
-    async function fetchLiveMarketComps() {
-      const btn = document.getElementById('btnFetchLiveComps');
-      const spinner = document.getElementById('liveCompsSpinner');
-      const btnText = document.getElementById('liveCompsBtnText');
-      const insightText = document.getElementById('marketInsightText');
-      const sourcesContainer = document.getElementById('groundingSourcesContainer');
-
-      btn.disabled = true;
-      spinner.classList.add('animate-spin');
-      btnText.textContent = 'Syncing...';
-
-      const vehicleDesc = `${appState.year} ${appState.make} ${appState.model} ${appState.trim}`.replace(/\s+/g, ' ').trim();
-      const miles = parseInt(appState.mileage, 10) || 30600;
-      const zip = (appState.zip || '92081').trim();
-
-      const systemPrompt =
-        "You are an automotive pricing analyst on December 1, 2026. Search current December 2026 used car retail listings, KBB/CarGurus market benchmarks, and 90-day price trends for the requested vehicle, mileage, and ZIP code. " +
-        "Respond strictly with a single JSON object (no markdown fences) containing: " +
-        '{"fairValue": number, "lowComp": number, "highComp": number, "summary": "concise 1-2 sentence market summary citing real price comps and trends"}.';
-
-      const userQuery = `Find current December 1, 2026 used car market retail value, KBB/CarGurus index, and comparable dealer listing prices for a ${vehicleDesc} with ${miles} miles near ZIP code ${zip}.`;
-
-      const apiKey = ""; // Provided automatically in runtime environment
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [{ parts: [{ text: userQuery }] }],
-        tools: [{ google_search: {} }],
-        systemInstruction: {
-          parts: [{ text: systemPrompt }]
-        }
-      };
-
-      try {
-        const result = await fetchWithBackoff(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        const candidate = result?.candidates?.[0];
-        const rawText = candidate?.content?.parts?.[0]?.text || '';
-
-        // Parse JSON safely from model text
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error('Malformed market data response');
-
-        const parsed = JSON.parse(jsonMatch[0]);
-        if (!parsed.fairValue || isNaN(Number(parsed.fairValue))) {
-          throw new Error('Missing numeric fairValue');
-        }
-
-        const fairVal = Math.round(Number(parsed.fairValue) / 10) * 10;
-        const lowComp = parsed.lowComp ? Math.round(Number(parsed.lowComp) / 10) * 10 : Math.round(fairVal * 0.95);
-        const highComp = parsed.highComp ? Math.round(Number(parsed.highComp) / 10) * 10 : Math.round(fairVal * 1.05);
-
-        appState.liveCompsData = {
-          fairValue: fairVal,
-          lowComp,
-          highComp,
-          summary: parsed.summary || `Live market comps around ZIP ${zip} center near ${formatCurrency(fairVal)}.`
-        };
-        // Clear any manual override so live market data takes precedence
-        appState.manualFmvOverride = null;
-        document.getElementById('manualFmvDrawer').classList.add('hidden');
-
-        insightText.textContent = appState.liveCompsData.summary;
-
-        // Extract grounding citations if returned
-        const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
-        const validSources = attributions
-          .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
-          .filter(s => s.uri && s.title)
-          .slice(0, 3);
-
-        if (validSources.length > 0) {
-          sourcesContainer.classList.remove('hidden');
-          sourcesContainer.innerHTML = '<span class="font-semibold text-slate-600">Sources:</span> ' +
-            validSources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="underline text-emerald-700 hover:text-emerald-800 truncate max-w-[160px]">${escapeHtml(s.title)}</a>`).join(' • ');
-        } else {
-          sourcesContainer.classList.add('hidden');
-        }
-
-        renderCalculatorUI();
-        showToast(`Live Dec 1, 2026 comps synced: ${formatCurrency(fairVal)}`, 'success');
-      } catch (err) {
-        // Graceful fallback to calibrated Dec 1, 2026 deterministic engine
-        showToast('Using calibrated Dec 1, 2026 market model', 'info');
-      } finally {
-        btn.disabled = false;
-        spinner.classList.remove('animate-spin');
-        btnText.textContent = 'Live Market Sync';
-      }
-    }
-
-    // =========================================================================
-    // 9. TOAST NOTIFICATIONS & UTILITIES
-    // =========================================================================
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-
-      const styles = {
-        success: 'bg-brand-900 text-white border-emerald-500/60',
-        info: 'bg-brand-900 text-white border-slate-600',
-        error: 'bg-rose-950 text-rose-100 border-rose-500/60'
-      };
-
-      const dotColor = {
-        success: 'bg-emerald-400',
-        info: 'bg-sky-400',
-        error: 'bg-rose-400'
-      };
-
-      toast.className = `${styles[type] || styles.info} border px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 transform translate-y-0 opacity-100`;
-      toast.innerHTML = `
-        <span class="w-2 h-2 rounded-full ${dotColor[type] || dotColor.info} shrink-0"></span>
-        <span>${escapeHtml(message)}</span>
-      `;
-
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => {
-          if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 300);
-      }, 2600);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // =========================================================================
-    // 10. INITIALIZATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      try {
-        const savedDefaultsRaw = localStorage.getItem(STORAGE_KEYS.CUSTOM_DEFAULTS);
-        if (savedDefaultsRaw) {
-          const parsedDefaults = JSON.parse(savedDefaultsRaw);
-          appState = {
-            ...appState,
-            ...parsedDefaults
+      // =========================================================================
+      // 4. REGIONAL, POWERTRAIN & LATE-2026 VALUATION ENGINE
+      // =========================================================================
+      function getRegionInfo(zipStr) {
+        const cleanZip = String(zipStr || '').replace(/\D/g, '');
+        if (cleanZip.length < 3) {
+          return {
+            label: 'National Average',
+            shortLabel: 'National',
+            multiplier: 0.0,
+            note: 'Standard U.S. retail market baseline'
           };
         }
-      } catch (e) {}
 
-      syncFormFieldsFromState();
+        const prefix = parseInt(cleanZip.substring(0, 3), 10);
+
+        // Southern California (900 - 935)
+        if (prefix >= 900 && prefix <= 935) {
+          return {
+            label: 'SoCal / West Coast',
+            shortLabel: 'SoCal / West',
+            multiplier: 0.0322, // +$740 on $23,000
+            note: `ZIP ${cleanZip} high local demand & West Coast pricing`
+          };
+        }
+        // NorCal / Pacific Northwest (936 - 994)
+        if (prefix >= 936 && prefix <= 994) {
+          return {
+            label: 'Pacific West / NW',
+            shortLabel: 'Pacific NW',
+            multiplier: 0.025,
+            note: `ZIP ${cleanZip} strong EV & crossover demand index`
+          };
+        }
+        // Northeast Corridor (010 - 149)
+        if (prefix >= 10 && prefix <= 149) {
+          return {
+            label: 'Northeast Metro',
+            shortLabel: 'Northeast',
+            multiplier: 0.015,
+            note: `ZIP ${cleanZip} urban metro inventory & winter spec demand`
+          };
+        }
+        // Mountain West (800 - 898)
+        if (prefix >= 800 && prefix <= 898) {
+          return {
+            label: 'Mountain West',
+            shortLabel: 'Mountain',
+            multiplier: 0.01,
+            note: `ZIP ${cleanZip} regional transport & AWD/SUV index`
+          };
+        }
+        // Southeast / Texas / South (200 - 399, 700 - 799)
+        if ((prefix >= 200 && prefix <= 399) || (prefix >= 700 && prefix <= 799)) {
+          return {
+            label: 'Sunbelt / South',
+            shortLabel: 'Sunbelt',
+            multiplier: -0.01,
+            note: `ZIP ${cleanZip} competitive high-volume dealer inventory`
+          };
+        }
+        // Midwest (400 - 693)
+        return {
+          label: 'Midwest Region',
+          shortLabel: 'Midwest',
+          multiplier: -0.015,
+          note: `ZIP ${cleanZip} balanced regional supply & seasonal pricing`
+        };
+      }
+
+      function detectPowertrain(make, model, trim) {
+        const combined = `${make} ${model} ${trim}`.toLowerCase();
+        const evKeywords = [
+          'id.4', 'id4', 'model 3', 'model y', 'model s', 'model x', 'ioniq',
+          'ev6', 'ev9', 'mach-e', 'mache', 'lightning', 'bolt', 'lyriq',
+          'bZ4x', 'bz4x', 'solterra', 'ariya', 'leaf', 'polestar', 'rivian',
+          'r1t', 'r1s', 'lucid', 'taycan', 'e-tron', 'etron', 'eqb', 'eqe', 'eqs', 'i4', 'ix', 'ev'
+        ];
+        const hybridKeywords = ['hybrid', 'phev', 'prime', 'prius', 'plug-in'];
+
+        if (evKeywords.some((kw) => combined.includes(kw))) {
+          return 'ev';
+        }
+        if (hybridKeywords.some((kw) => combined.includes(kw))) {
+          return 'hybrid';
+        }
+        return 'ice';
+      }
+
+      function calculateValuation(inputs) {
+        const currentYear = 2026;
+        const year = Math.min(2027, Math.max(1995, Number(inputs.year) || 2023));
+        const make = (inputs.make || '').trim() || 'Vehicle';
+        const model = (inputs.model || '').trim() || 'Model';
+        const trim = (inputs.trim || '').trim();
+        const mileage = Math.max(0, Number(inputs.mileage) || 0);
+        const retailPrice = Math.max(500, Number(inputs.retailPrice) || 23000);
+        const zip = String(inputs.zip || '').replace(/\D/g, '').slice(0, 5) || '92081';
+        const stanceKey = STANCE_CONFIG[inputs.stance] ? inputs.stance : 'balanced';
+        const stanceMeta = STANCE_CONFIG[stanceKey];
+
+        // 1. Dealer Retail Margin & Prep (-7.0%)
+        const retailSpreadAdj = -Math.round(retailPrice * 0.07);
+
+        // 2. Mileage Adjustment vs 12,000 mi/yr benchmark (late 2026 => ~3.25 yrs for 2023)
+        const vehicleAgeYears = Math.max(0.5, (currentYear - year) + 0.25);
+        const expectedMileage = Math.round(vehicleAgeYears * 12000);
+        const mileageDelta = expectedMileage - mileage; // positive if lower mileage than expected
+        // ~$0.08 per mile delta, capped cleanly
+        const rawMileageAdj = mileageDelta * 0.08;
+        const mileageAdj = Math.max(
+          -Math.round(retailPrice * 0.18),
+          Math.min(Math.round(retailPrice * 0.12), Math.round(rawMileageAdj / 10) * 10)
+        );
+
+        // 3. Regional Market Index
+        const region = getRegionInfo(zip);
+        const regionAdj = Math.round((retailPrice * region.multiplier) / 10) * 10;
+
+        // 4. Late-2026 Powertrain Segment Adjustment
+        const powertrain = detectPowertrain(make, model, trim);
+        let segmentAdj = 0;
+        let segmentLabel = 'Late-2026 Segment Index';
+        let segmentSub = 'Balanced late-2026 used retail inventory';
+
+        if (powertrain === 'ev') {
+          segmentAdj = -Math.round((retailPrice * 0.025) / 5) * 5; // -2.5% (-$575 on $23k)
+          segmentLabel = 'Late-2026 EV Segment Adjustment';
+          segmentSub = 'Post-Sept 2025 used EV tax credit expiration softness (-2.5%)';
+        } else if (powertrain === 'hybrid') {
+          segmentAdj = Math.round((retailPrice * 0.01) / 5) * 5;
+          segmentLabel = 'Late-2026 Hybrid Demand Index';
+          segmentSub = 'Sustained fuel-efficiency demand (+1.0%)';
+        }
+
+        // 5. Trim & Drivetrain Calibration
+        const trimLower = trim.toLowerCase();
+        let trimAdj = 0;
+        let trimSub = 'Standard trim & drivetrain market curve';
+
+        if (powertrain === 'ev' && trimLower.includes('rwd') && !trimLower.includes('awd')) {
+          trimAdj = -Math.round((retailPrice * 0.025) / 5) * 5; // -$575 on $23k
+          trimSub = `${trim || 'RWD'} winter-range discount vs. dual-motor AWD`;
+        } else if (trimLower.includes('awd') || trimLower.includes('4wd')) {
+          trimAdj = Math.round((retailPrice * 0.012) / 5) * 5;
+          trimSub = `${trim || 'AWD'} all-weather drivetrain premium`;
+        } else if (trimLower.includes('base') || trimLower.includes('s ') || trimLower === 's' || trimLower.includes('lx')) {
+          trimAdj = -Math.round((retailPrice * 0.015) / 5) * 5;
+          trimSub = 'Entry trim wholesale depreciation curve';
+        } else {
+          trimAdj = -Math.round((retailPrice * 0.01) / 5) * 5;
+          trimSub = `${trim || 'Standard'} equipment & seasonal turn-rate adjustment`;
+        }
+
+        // Sum to Estimated Market Fair Value
+        const rawFairValue = retailPrice + retailSpreadAdj + mileageAdj + regionAdj + segmentAdj + trimAdj;
+        const fairValue = Math.max(1000, roundToNearest50(rawFairValue));
+
+        // Benchmarks
+        const targetCeiling = Math.min(retailPrice - 150, roundToNearest50(fairValue * 0.975));
+        const openingOffer = Math.max(800, roundToNearest50(fairValue * (1 - stanceMeta.discountFromFair)));
+        const privateParty = roundToNearest50(fairValue * 0.91);
+        const tradeIn = roundToNearest50(fairValue * 0.83);
+
+        const savingsFromAsk = Math.max(0, retailPrice - openingOffer);
+        const discountPct = retailPrice > 0 ? ((savingsFromAsk / retailPrice) * 100).toFixed(1) : '0.0';
+
+        return {
+          inputs: { year, make, model, trim, mileage, retailPrice, zip, stance: stanceKey },
+          stanceMeta,
+          region,
+          powertrain,
+          expectedMileage,
+          retailSpreadAdj,
+          mileageAdj,
+          regionAdj,
+          segmentLabel,
+          segmentSub,
+          segmentAdj,
+          trimSub,
+          trimAdj,
+          fairValue,
+          targetCeiling,
+          openingOffer,
+          privateParty,
+          tradeIn,
+          savingsFromAsk,
+          discountPct
+        };
+      }
+
+      // =========================================================================
+      // 5. SCRIPT GENERATOR (POLITE & DIRECT)
+      // =========================================================================
+      function buildOfferScript(calc) {
+        const { year, make, model, trim, mileage, retailPrice, zip, stance } = calc.inputs;
+        const vehicleTitle = [year, make, model, trim].filter(Boolean).join(' ');
+        const formattedMiles = mileage.toLocaleString('en-US');
+        const formattedAsk = formatCurrency(retailPrice);
+        const formattedOffer = formatCurrency(calc.openingOffer);
+
+        let stanceClosing =
+          `If you can get to ${formattedOffer} plus standard tax and title with no unnecessary add-ons, I'm ready to move forward and wrap up the purchase today.`;
+
+        if (stance === 'firm') {
+          stanceClosing =
+            `Given current late-2026 market comps in the ${zip} area, ${formattedOffer} (plus tax, title, and doc fee) is where I need to be to make the numbers work. If you can meet me there, I can come in today to finalize.`;
+        } else if (stance === 'gentle') {
+          stanceClosing =
+            `To keep things straightforward for both of us, I'd like to offer ${formattedOffer} plus standard tax and title, with no dealer add-ons. Let me know if we can put that together today.`;
+        }
+
+        return `Hi there,\n\nI'm interested in your ${vehicleTitle} with ${formattedMiles} miles listed at ${formattedAsk}. I've been tracking recent late-2026 retail comps for similar ${model} listings around ${zip} and have my financing/funds ready.\n\n${stanceClosing}\n\nThank you, and I look forward to hearing from you.`;
+      }
+
+      // =========================================================================
+      // 6. UI RENDERING & SPECTRUM POSITIONING
+      // =========================================================================
+      function getCurrentInputs() {
+        return {
+          year: Number(els.year.value) || FACTORY_DEFAULTS.year,
+          make: els.make.value,
+          model: els.model.value,
+          trim: els.trim.value,
+          mileage: Number(els.mileage.value) || 0,
+          retailPrice: Number(els.retail.value) || 0,
+          zip: els.zip.value,
+          stance: currentStance
+        };
+      }
+
+      function updateStanceButtonsUI(activeStance) {
+        els.stanceBtns.forEach((btn) => {
+          const isMatch = btn.dataset.stance === activeStance;
+          if (isMatch) {
+            btn.className = 'stance-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-indigo-500 text-white shadow-sm';
+          } else {
+            btn.className = 'stance-btn py-2 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
+          }
+        });
+      }
+
+      function updateSpectrumBar(calc) {
+        const minBound = Math.min(calc.tradeIn, calc.openingOffer - 600);
+        const maxBound = Math.max(calc.inputs.retailPrice, calc.fairValue + 500);
+        const span = Math.max(1000, maxBound - minBound);
+
+        const clampPct = (val) => Math.max(4, Math.min(96, ((val - minBound) / span) * 100));
+
+        const offerPct = clampPct(calc.openingOffer);
+        const ceilingPct = Math.max(offerPct + 6, clampPct(calc.targetCeiling));
+        const fairPct = Math.max(ceilingPct + 5, clampPct(calc.fairValue));
+        const askPct = Math.max(fairPct + 6, clampPct(calc.inputs.retailPrice));
+
+        // Update dots
+        els.markerDotOffer.style.left = `${offerPct}%`;
+        els.markerDotCeiling.style.left = `${ceilingPct}%`;
+        els.markerDotFair.style.left = `${fairPct}%`;
+        els.markerDotAsk.style.left = `${Math.min(98, askPct)}%`;
+
+        // Update zone highlight bar
+        els.negotiationZoneBar.style.left = `${offerPct}%`;
+        els.negotiationZoneBar.style.width = `${Math.max(4, ceilingPct - offerPct)}%`;
+
+        // Prevent top labels from colliding on narrow mobile screens
+        const labelOfferPos = Math.max(8, Math.min(offerPct, 32));
+        const labelCeilingPos = Math.max(labelOfferPos + 22, Math.min(ceilingPct, 58));
+        const labelFairPos = Math.max(labelCeilingPos + 21, Math.min(fairPct, 82));
+
+        els.markerLabelOffer.style.left = `${labelOfferPos}%`;
+        els.markerLabelCeiling.style.left = `${labelCeilingPos}%`;
+        els.markerLabelFair.style.left = `${labelFairPos}%`;
+        els.markerLabelAsk.style.left = '100%';
+
+        els.spectrumMinLabel.textContent = `Trade ~${formatCurrency(calc.tradeIn)}`;
+        els.spectrumMaxLabel.textContent = `Ask ${formatCurrency(calc.inputs.retailPrice)}`;
+      }
+
+      function renderAll() {
+        const inputs = getCurrentInputs();
+        const calc = calculateValuation(inputs);
+        currentCalculation = calc;
+
+        // 1. Region badge in form
+        els.regionBadgeText.textContent = calc.region.label;
+
+        // 2. Offer Output Card Header
+        const vehicleTitle = [calc.inputs.year, calc.inputs.make, calc.inputs.model, calc.inputs.trim]
+          .filter(Boolean)
+          .join(' ');
+        els.vehicleSummaryText.textContent = `${vehicleTitle} • ${calc.inputs.mileage.toLocaleString('en-US')} mi`;
+        els.zipSummaryText.textContent = `ZIP ${calc.inputs.zip} • Asking ${formatCurrency(calc.inputs.retailPrice)}`;
+        els.discountOffAskingBadge.textContent = `-${calc.discountPct}% off ask`;
+
+        // 3. Stance & Opening Offer
+        updateStanceButtonsUI(calc.inputs.stance);
+        els.stanceHintText.textContent = calc.stanceMeta.hint;
+        els.openingOfferDisplay.textContent = formatCurrency(calc.openingOffer);
+        els.savingsAmountText.textContent = `Save ${formatCurrency(calc.savingsFromAsk)}`;
+
+        // 4. Spectrum & 3-Column Benchmark Strip
+        updateSpectrumBar(calc);
+        els.targetCeilingValue.textContent = formatCurrency(calc.targetCeiling);
+        els.fairValueBenchmark.textContent = formatCurrency(calc.fairValue);
+        els.privateTradeValue.textContent = `${formatCompactK(calc.privateParty)} / ${formatCompactK(calc.tradeIn)}`;
+
+        // 5. Valuation Breakdown (Buyer-perspective coloring: <= $0 emerald green, > $0 rose)
+        const setBuyerColor = (el, amount) => {
+          el.textContent = formatSignedCurrency(amount);
+          el.className = amount <= 0
+            ? 'font-semibold tabular-nums text-emerald-600'
+            : 'font-semibold tabular-nums text-rose-600';
+        };
+
+        els.bdAskingRetail.textContent = formatCurrency(calc.inputs.retailPrice);
+        setBuyerColor(els.bdRetailSpread, calc.retailSpreadAdj);
+
+        els.bdMileageLabel.textContent = `Mileage Adjustment (${calc.inputs.mileage.toLocaleString('en-US')} mi)`;
+        els.bdMileageSub.textContent = `vs. ${calc.expectedMileage.toLocaleString('en-US')} mi expected (12k/yr)`;
+        setBuyerColor(els.bdMileageAdj, calc.mileageAdj);
+
+        els.bdRegionLabel.textContent = `Regional Market (${calc.region.shortLabel})`;
+        els.bdRegionSub.textContent = calc.region.note;
+        setBuyerColor(els.bdRegionAdj, calc.regionAdj);
+
+        els.bdSegmentLabel.textContent = calc.segmentLabel;
+        els.bdSegmentSub.textContent = calc.segmentSub;
+        setBuyerColor(els.bdSegmentAdj, calc.segmentAdj);
+
+        els.bdTrimLabel.textContent = 'Trim & Drivetrain Calibration';
+        els.bdTrimSub.textContent = calc.trimSub;
+        setBuyerColor(els.bdTrimAdj, calc.trimAdj);
+
+        els.bdFairValue.textContent = formatCurrency(calc.fairValue);
+
+        // 6. Ready-to-Send Offer Script
+        els.offerScriptText.textContent = buildOfferScript(calc);
+      }
+
+      // =========================================================================
+      // 7. LOCALSTORAGE DEFAULTS & SAVED ESTIMATES MANAGEMENT
+      // =========================================================================
+      function loadSavedDefaultFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_DEFAULT);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function applyInputsToForm(data) {
+        const merged = { ...FACTORY_DEFAULTS, ...data };
+        els.year.value = merged.year;
+        els.make.value = merged.make;
+        els.model.value = merged.model;
+        els.trim.value = merged.trim;
+        els.mileage.value = merged.mileage;
+        els.retail.value = merged.retailPrice;
+        els.zip.value = merged.zip;
+        currentStance = STANCE_CONFIG[merged.stance] ? merged.stance : 'balanced';
+        renderAll();
+      }
+
+      function updateCustomDefaultBadge() {
+        const hasCustom = Boolean(loadSavedDefaultFromStorage());
+        if (hasCustom) {
+          els.customDefaultIndicator.classList.remove('hidden');
+        } else {
+          els.customDefaultIndicator.classList.add('hidden');
+        }
+      }
+
+      function getSavedEstimatesList() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.SAVED_ESTIMATES);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function persistSavedEstimatesList(list) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SAVED_ESTIMATES, JSON.stringify(list));
+        } catch (e) {
+          showToast('Storage quota exceeded');
+        }
+        renderSavedEstimatesDrawer();
+      }
+
+      function renderSavedEstimatesDrawer() {
+        const list = getSavedEstimatesList();
+        els.savedCountBadge.textContent = String(list.length);
+        els.drawerCountSummary.textContent = `${list.length} saved ${list.length === 1 ? 'vehicle' : 'vehicles'}`;
+
+        if (list.length > 0) {
+          els.clearAllSavedBtn.classList.remove('hidden');
+        } else {
+          els.clearAllSavedBtn.classList.add('hidden');
+        }
+
+        if (list.length === 0) {
+          els.savedEstimatesList.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-slate-800">No saved estimates yet</p>
+              <p class="text-xs text-slate-500 mt-1 max-w-xs">
+                Tap "Save Estimate" on any car to bookmark its valuation and compare deals later.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        els.savedEstimatesList.innerHTML = list
+          .map((item) => {
+            const title = [item.inputs.year, item.inputs.make, item.inputs.model, item.inputs.trim]
+              .filter(Boolean)
+              .join(' ');
+            const stanceLabel = STANCE_CONFIG[item.inputs.stance]?.label || 'Balanced';
+
+            return `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 hover:border-indigo-300 transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-900">${title}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      ${Number(item.inputs.mileage).toLocaleString('en-US')} mi • ZIP ${item.inputs.zip} • ${item.savedAt}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-delete-id="${item.id}"
+                    class="delete-saved-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    aria-label="Delete saved estimate"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 my-3 bg-white rounded-xl p-2.5 border border-slate-200/70 text-center">
+                  <div>
+                    <p class="text-[10px] font-semibold text-slate-400 uppercase">Asking</p>
+                    <p class="text-xs font-bold text-slate-800 tabular-nums mt-0.5">${formatCurrency(item.inputs.retailPrice)}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] font-semibold text-indigo-500 uppercase">Fair Value</p>
+                    <p class="text-xs font-bold text-slate-900 tabular-nums mt-0.5">${formatCurrency(item.fairValue)}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] font-semibold text-emerald-600 uppercase">${stanceLabel} Offer</p>
+                    <p class="text-xs font-extrabold text-emerald-700 tabular-nums mt-0.5">${formatCurrency(item.openingOffer)}</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  data-load-id="${item.id}"
+                  class="load-saved-btn w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs font-semibold transition"
+                >
+                  Load &amp; Recalculate
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function openSavedDrawer() {
+        renderSavedEstimatesDrawer();
+        els.savedDrawerBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          els.savedDrawerBackdrop.classList.remove('opacity-0');
+          els.savedDrawerPanel.classList.remove('translate-x-full');
+        });
+      }
+
+      function closeSavedDrawer() {
+        els.savedDrawerBackdrop.classList.add('opacity-0');
+        els.savedDrawerPanel.classList.add('translate-x-full');
+        setTimeout(() => {
+          els.savedDrawerBackdrop.classList.add('hidden');
+        }, 280);
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS
+      // =========================================================================
+      // Live input listeners
+      [els.year, els.make, els.model, els.trim, els.mileage, els.retail, els.zip].forEach((inputEl) => {
+        inputEl.addEventListener('input', () => {
+          if (inputEl === els.zip) {
+            els.zip.value = els.zip.value.replace(/\D/g, '').slice(0, 5);
+          }
+          renderAll();
+        });
+      });
+
+      // Offer stance segmented buttons
+      els.stanceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentStance = btn.dataset.stance;
+          renderAll();
+        });
+      });
+
+      // Save as Default
+      els.saveDefaultBtn.addEventListener('click', () => {
+        const inputs = getCurrentInputs();
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_DEFAULT, JSON.stringify(inputs));
+          updateCustomDefaultBadge();
+          showToast('Saved current inputs as default');
+        } catch (e) {
+          showToast('Unable to save default');
+        }
+      });
+
+      // Reset Defaults (restores custom default if saved, otherwise factory default;
+      // if already matching custom default, resets back to factory default)
+      els.resetDefaultBtn.addEventListener('click', () => {
+        const custom = loadSavedDefaultFromStorage();
+        const current = getCurrentInputs();
+
+        if (custom) {
+          const isAlreadyAtCustom =
+            Number(current.year) === Number(custom.year) &&
+            current.make === custom.make &&
+            current.model === custom.model &&
+            current.trim === custom.trim &&
+            Number(current.mileage) === Number(custom.mileage) &&
+            Number(current.retailPrice) === Number(custom.retailPrice) &&
+            current.zip === custom.zip &&
+            current.stance === custom.stance;
+
+          if (isAlreadyAtCustom) {
+            localStorage.removeItem(STORAGE_KEYS.CUSTOM_DEFAULT);
+            updateCustomDefaultBadge();
+            applyInputsToForm(FACTORY_DEFAULTS);
+            showToast('Restored factory defaults');
+            return;
+          }
+
+          applyInputsToForm(custom);
+          showToast('Restored your saved defaults');
+        } else {
+          applyInputsToForm(FACTORY_DEFAULTS);
+          showToast('Restored factory defaults');
+        }
+      });
+
+      // Save Estimate Snapshot
+      els.saveEstimateBtn.addEventListener('click', () => {
+        if (!currentCalculation) return;
+        const list = getSavedEstimatesList();
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+        const entry = {
+          id: 'est_' + Date.now(),
+          savedAt: dateStr,
+          inputs: { ...currentCalculation.inputs },
+          fairValue: currentCalculation.fairValue,
+          openingOffer: currentCalculation.openingOffer,
+          targetCeiling: currentCalculation.targetCeiling
+        };
+
+        list.unshift(entry);
+        persistSavedEstimatesList(list);
+        showToast('Estimate saved to list');
+      });
+
+      // Copy Opening Offer Pill
+      els.copyOfferPillBtn.addEventListener('click', () => {
+        if (!currentCalculation) return;
+        const formatted = formatCurrency(currentCalculation.openingOffer);
+        copyTextToClipboard(formatted, () => {
+          els.copyOfferPillLabel.textContent = 'Copied!';
+          showToast(`Copied ${formatted} to clipboard`);
+          setTimeout(() => {
+            els.copyOfferPillLabel.textContent = 'Copy';
+          }, 1800);
+        });
+      });
+
+      // Copy Ready-to-Send Script
+      els.copyScriptBtn.addEventListener('click', () => {
+        const script = els.offerScriptText.textContent;
+        copyTextToClipboard(script, () => {
+          els.copyScriptBtnText.textContent = 'Copied!';
+          showToast('Offer script copied to clipboard');
+          setTimeout(() => {
+            els.copyScriptBtnText.textContent = 'Copy Script';
+          }, 2000);
+        });
+      });
+
+      // Drawer open/close
+      els.openSavedBtn.addEventListener('click', openSavedDrawer);
+      els.closeSavedBtn.addEventListener('click', closeSavedDrawer);
+      els.savedDrawerBackdrop.addEventListener('click', closeSavedDrawer);
+
+      // Drawer item actions (Load & Delete via event delegation)
+      els.savedEstimatesList.addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('.load-saved-btn');
+        if (loadBtn) {
+          const id = loadBtn.dataset.loadId;
+          const list = getSavedEstimatesList();
+          const found = list.find((item) => item.id === id);
+          if (found) {
+            applyInputsToForm(found.inputs);
+            closeSavedDrawer();
+            showToast('Loaded saved estimate');
+          }
+          return;
+        }
+
+        const deleteBtn = e.target.closest('.delete-saved-btn');
+        if (deleteBtn) {
+          const id = deleteBtn.dataset.deleteId;
+          const updated = getSavedEstimatesList().filter((item) => item.id !== id);
+          persistSavedEstimatesList(updated);
+          showToast('Removed saved estimate');
+        }
+      });
+
+      // Clear All Saved
+      els.clearAllSavedBtn.addEventListener('click', () => {
+        persistSavedEstimatesList([]);
+        showToast('Cleared all saved estimates');
+      });
+
+      // =========================================================================
+      // 9. INITIALIZATION
+      // =========================================================================
+      const initialSavedDefault = loadSavedDefaultFromStorage();
       updateCustomDefaultBadge();
-      updateSavedCountBadge();
-      renderCalculatorUI();
+      applyInputsToForm(initialSavedDefault || FACTORY_DEFAULTS);
+      renderSavedEstimatesDrawer();
     });
   </script>
 </body>
