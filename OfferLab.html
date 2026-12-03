@@ -142,7 +142,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05
       <div class="tiles">
         <div class="tile key"><small>Opening offer</small><b id="open">—</b></div>
         <div class="tile"><small>Walk-away</small><b id="walk">—</b></div>
-        <div class="tile"><small>Market value</small><b id="mkt">—</b></div>
+        <div class="tile"><small>Typical ask</small><b id="mkt">—</b></div>
       </div>
       <div class="scale">
         <div class="track" id="track"></div>
@@ -275,9 +275,9 @@ function genTrim(t){
 }
 function zipInfo(zip,cls){
   var d=zip.charAt(0),p3=parseInt(zip.slice(0,3),10);
-  var R={"0":["Northeast",.005],"1":["Northeast",.005],"2":["Mid-Atlantic",0],"3":["Southeast",-.01],"4":["Midwest",-.005],"5":["Upper Midwest",-.01],"6":["Central US",-.005],"7":["South Central",-.01],"8":["Mountain West",-.005],"9":["West Coast",.01]};
+  var R={"0":["Northeast",.0025],"1":["Northeast",.0025],"2":["Mid-Atlantic",0],"3":["Southeast",-.005],"4":["Midwest",-.0025],"5":["Upper Midwest",-.005],"6":["Central US",-.0025],"7":["South Central",-.005],"8":["Mountain West",-.0025],"9":["West Coast",.005]};
   var r=R[d]||["US",0],adj=r[1],label=r[0];
-  if(cls==="ev"&&p3>=900&&p3<=961){adj+=.01;label="California (EV demand)";}
+  if(cls==="ev"&&p3>=900&&p3<=961){adj+=.005;label="California (EV demand)";}
   return {f:1+adj,label:label};
 }
 
@@ -311,9 +311,9 @@ function calc(i){
     var sf=SELLER[i.seller||"dealer"].f, d4=V*(sf-1); V+=d4;
     steps.push({l:"Mileage ("+i.miles.toLocaleString("en-US")+" vs "+Math.round(expMi/1000)+"k typical)",v:d1,d:true});
     steps.push({l:"Trim ("+(trim.known?"adjusted":"unrecognized, neutral")+")",v:d2,d:true});
-    steps.push({l:"Region: "+z.label,v:d3,d:true});
+    steps.push({l:"Region: "+z.label+" (small, assumed)",v:d3,d:true});
     if(sf!==1)steps.push({l:SELLER[i.seller||"dealer"].l,v:d4,d:true});
-    steps.push({l:"Market value ("+(i.seller==="private"?"private-party":"typical retail ask")+")",v:V,tot:true});
+    steps.push({l:"Typical asking price"+(i.seller==="private"?" (private-party)":""),v:V,tot:true});
     g=cls==="ev"?.055:.04;
   }else{
     V=A; g=.045; conf="Low";
@@ -329,12 +329,12 @@ function calc(i){
   if(opening>=fair)opening=fair-100; if(walk<fair)walk=fair;
   steps.push({l:"Fair offer",v:fair,tot:true});
   var pct=A/V-1, rating, ratingTxt;
-  if(!m){rating="Unrated";ratingTxt="No market data for this model";}
-  else if(pct<=-.06){rating="Great price";ratingTxt=Math.abs(pct*100).toFixed(1)+"% under market";}
-  else if(pct<=-.02){rating="Good price";ratingTxt=Math.abs(pct*100).toFixed(1)+"% under market";}
-  else if(pct<=.03){rating="Fair price";ratingTxt="Close to market value";}
-  else if(pct<=.08){rating="Above market";ratingTxt=(pct*100).toFixed(1)+"% over market";}
-  else {rating="Overpriced";ratingTxt=(pct*100).toFixed(1)+"% over market";}
+  if(!m){rating="Unrated";ratingTxt="No comparable data for this model";}
+  else if(pct<=-.06){rating="Great price";ratingTxt=Math.abs(pct*100).toFixed(1)+"% under typical ask";}
+  else if(pct<=-.02){rating="Good price";ratingTxt=Math.abs(pct*100).toFixed(1)+"% under typical ask";}
+  else if(pct<=.03){rating="Fair price";ratingTxt="Close to typical asking price";}
+  else if(pct<=.08){rating="Above market";ratingTxt=(pct*100).toFixed(1)+"% over typical ask";}
+  else {rating="Overpriced";ratingTxt=(pct*100).toFixed(1)+"% over typical ask";}
   // comps range for the script
   var lo,hi,txt=null;
   if(isID4&&i.year===2023){
@@ -493,7 +493,7 @@ function openSheet(id){
   function row(l,a,b){return '<tr><td>'+l+'</td><td>'+money(a)+'</td><td>'+money(b)+'</td><td>'+(Math.abs(b-a)<1?"–":sgn(b-a))+'</td></tr>';}
   p.innerHTML='<h3>'+esc(labelOf(e.inputs))+'</h3><div class="note" style="margin-top:0">'+e.inputs.miles.toLocaleString("en-US")+' mi · ZIP '+esc(e.inputs.zip)+' · asking '+money(e.inputs.price)+'</div>'+
   '<table><thead><tr><th></th><th>Saved</th><th>Now</th><th>Change</th></tr></thead><tbody>'+
-  row("Opening",e.res.opening,now.opening)+row("Fair offer",e.res.fair,now.fair)+row("Walk-away",e.res.walk,now.walk)+row("Market value",e.res.V,now.V)+'</tbody></table>'+
+  row("Opening",e.res.opening,now.opening)+row("Fair offer",e.res.fair,now.fair)+row("Walk-away",e.res.walk,now.walk)+row("Typical ask",e.res.V,now.V)+'</tbody></table>'+
   '<div class="note">Saved '+esc(fmtDate(e.t))+'. “Now” re-runs the model on the latest market snapshot ('+esc(fmtDate(ASOF))+').</div>'+
   '<div class="row"><button class="primary grow" id="shUpdate">Update saved</button><button id="shLoad">Load</button></div>'+
   '<div class="row"><button class="danger grow" id="shDel">Delete</button><button class="ghost" id="shClose">Close</button></div>';
