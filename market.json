@@ -1,0 +1,133 @@
+{
+ "asof": "2026-12-04",
+ "comps": [
+  {
+   "mi": 27388,
+   "p": 25079,
+   "cpo": false,
+   "src": "CarGurus"
+  },
+  {
+   "mi": 21705,
+   "p": 23581,
+   "cpo": false,
+   "src": "CarGurus"
+  },
+  {
+   "mi": 40511,
+   "p": 24997,
+   "cpo": false,
+   "src": "CarGurus"
+  },
+  {
+   "mi": 32430,
+   "p": 23281,
+   "cpo": false,
+   "src": "CarGurus"
+  },
+  {
+   "mi": 19219,
+   "p": 26997,
+   "cpo": false,
+   "src": "CarGurus"
+  },
+  {
+   "mi": 45990,
+   "p": 19687,
+   "cpo": false,
+   "src": "TrueCar"
+  },
+  {
+   "mi": 21084,
+   "p": 23999,
+   "cpo": false,
+   "src": "Carfax"
+  },
+  {
+   "mi": 24729,
+   "p": 22020,
+   "cpo": false,
+   "src": "Carfax"
+  },
+  {
+   "mi": 31439,
+   "p": 23120,
+   "cpo": false,
+   "src": "Carfax"
+  },
+  {
+   "mi": 40709,
+   "p": 23476,
+   "cpo": true,
+   "src": "TrueCar"
+  },
+  {
+   "mi": 25515,
+   "p": 22193,
+   "cpo": true,
+   "src": "TrueCar"
+  },
+  {
+   "mi": 38457,
+   "p": 21488,
+   "cpo": true,
+   "src": "TrueCar"
+  },
+  {
+   "mi": 38632,
+   "p": 23137,
+   "cpo": true,
+   "src": "Carfax"
+  },
+  {
+   "mi": 22322,
+   "p": 23345,
+   "cpo": true,
+   "src": "Carfax"
+  }
+ ],
+ "pulse": [
+  {
+   "k": "Manheim wholesale index",
+   "v": "206.8",
+   "s": "flat vs Oct, through Nov 15"
+  },
+  {
+   "k": "Wholesale EV index",
+   "v": "+3.4% YoY",
+   "s": "lead halved since Oct (off-lease supply)"
+  },
+  {
+   "k": "Unadjusted wholesale",
+   "v": "\u22120.7%",
+   "s": "first half of Nov vs Oct"
+  },
+  {
+   "k": "KBB 2023 Pro S asking",
+   "v": "$20.8k\u2013$24.4k",
+   "s": "19 listings"
+  }
+ ],
+ "sources": [
+  {
+   "t": "CarGurus \u2013 2023 ID.4 Pro S RWD",
+   "u": "https://www.cargurus.com/Cars/l-Used-2023-Volkswagen-ID.4-Pro-S-RWD-t104950"
+  },
+  {
+   "t": "TrueCar \u2013 used ID.4 Pro S",
+   "u": "https://www.truecar.com/used-cars-for-sale/listings/volkswagen/id-4/?trim=pro-s"
+  },
+  {
+   "t": "Carfax \u2013 used 2023 ID.4 Pro S",
+   "u": "https://www.carfax.com/Used-2023-Volkswagen-ID-4-Pro-S_x51715"
+  },
+  {
+   "t": "KBB \u2013 used 2023 ID.4 Pro S",
+   "u": "https://www.kbb.com/cars-for-sale/used/2023/volkswagen/id-4/pro-s"
+  },
+  {
+   "t": "Cox Automotive \u2013 Manheim index, mid-Nov 2026",
+   "u": "https://www.coxautoinc.com/insights/manheim-used-vehicle-value-index-mid-november-2026-trends/"
+  }
+ ]
+}
